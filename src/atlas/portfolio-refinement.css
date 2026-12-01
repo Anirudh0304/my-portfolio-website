@@ -329,3 +329,202 @@
     margin-bottom: .5em;
   }
 }
+
+/* Mobile dossier fixes (2026-12-01): the home page scrolls and shows all
+   featured work plus current practice; loading screenshots use paper tone
+   instead of a black slab; small print meets a 15px floor. */
+@media (max-width: 60em) {
+  .dossier-feature > a + a {
+    border-top: 1px solid #07174f40;
+  }
+  .dossier-feature p {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .route-home .home-current {
+    display: block;
+    margin: 6px var(--dossier-gutter) 0;
+    padding: 24px 0 8px;
+  }
+  .route-home .home-current .print-label {
+    margin-bottom: 4px;
+  }
+  .route-home .home-current section {
+    padding: 14px 0;
+  }
+  .route-home .home-current section + section {
+    margin-top: 0;
+    padding-top: 14px;
+    border-top: 1px solid #07174f40;
+  }
+  .route-home .home-current h2 {
+    margin: 0 0 4px;
+    font-size: 21px;
+    line-height: 1.2;
+  }
+  .route-home .home-current h2 a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .route-home .home-current section > p {
+    margin-top: 0;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .previous-featured img,
+  .detail-image img {
+    background: #dfe7ee;
+  }
+  .print-label,
+  .index .print-label {
+    font-size: 14px;
+  }
+  .home-invitation .secondary-action {
+    font-size: 15px;
+  }
+  .role-history .education-note {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* Desktop: featured project cards share one baseline, so screenshots and
+   "View project" line up whatever the description length. */
+@media (min-width: 60.0625em) {
+  .projects-chapter .selected-work > article {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .projects-chapter .selected-work > article > p {
+    flex: 1 0 auto;
+  }
+}
+
+/* Mobile experience pass 2 (2026-12-01) */
+.dossier-contact {
+  display: none;
+}
+@media (max-width: 60em) {
+  /* Home ends with a way to reach Anirudh instead of stopping mid-list. */
+  .route-home .dossier-contact {
+    display: block;
+    margin: 8px var(--dossier-gutter) 0;
+    padding: 24px 0 12px;
+    border-top: 1px solid #07174f40;
+  }
+  .dossier-contact h2 {
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .dossier-contact-email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 6px;
+    font-size: 17px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .dossier-contact nav {
+    display: flex;
+    gap: 22px;
+  }
+  .dossier-contact nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  /* Experience: a real segmented control, not three underlined words. */
+  .mobile-role-picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border: 0;
+    border-radius: 10px;
+    background: #07174f14;
+  }
+  .mobile-role-picker a {
+    justify-content: center;
+    min-height: 44px;
+    border-radius: 7px;
+    font-size: 15px;
+    text-decoration: none;
+    color: var(--ink, #07174f);
+  }
+  .mobile-role-picker a[aria-current] {
+    background: #07174f;
+    color: #fff;
+  }
+
+  /* Case studies: section links stay pinned while reading. */
+  .mobile-project-contents {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-inline: calc(-1 * var(--dossier-gutter));
+    padding: 8px var(--dossier-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-block: 1px solid #07174f30;
+    background: var(--dossier-stock);
+  }
+  .mobile-project-contents::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-project-contents a {
+    flex: none;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid #07174f40;
+    border-radius: 999px;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .chapter .detail-sections section[id] {
+    scroll-margin-top: 56px;
+  }
+  .detail-sections p + p {
+    margin-top: 14px;
+  }
+
+  /* Projects: each catalogue entry is one tap target. */
+  .project-register article {
+    position: relative;
+  }
+  .project-register article .action {
+    position: absolute;
+    inset: 0;
+    grid-area: 1 / 1 / -1 / -1;
+    width: auto;
+    height: auto;
+    justify-self: stretch;
+    align-self: stretch;
+    margin: 0;
+    font-size: 0;
+    color: transparent;
+    border-radius: 6px;
+  }
+  .project-register article .action .arrow,
+  .project-register article .action svg {
+    position: absolute;
+    top: 28px;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--orange);
+  }
+  .project-register article h3 {
+    padding-right: 28px;
+  }
+}

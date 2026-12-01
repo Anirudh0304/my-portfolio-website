@@ -313,11 +313,17 @@ function Home() {
           ))}
         </nav>
       </section>
-      <section className="dossier-feature" aria-label="Featured project">
-        <Go to={`/projects/${slug(featured[0])}`}>
-          <h2>{featured[0]}</h2>
-          <Arrow direction="right" />
-        </Go>
+      <section className="dossier-feature" aria-label="Featured projects">
+        {featured.map((name) => {
+          const p = archive.find((item) => item.title === name);
+          return (
+            <Go key={name} to={`/projects/${slug(name)}`}>
+              <h2>{name}</h2>
+              {p && <p>{p.text}</p>}
+              <Arrow direction="right" />
+            </Go>
+          );
+        })}
       </section>
       <aside className="right-fold home-current" aria-label="Current product work">
         <Label>Current work</Label>
@@ -328,6 +334,14 @@ function Home() {
           </section>
         ))}
       </aside>
+      <section className="dossier-contact" aria-labelledby="dossier-contact-title">
+        <h2 id="dossier-contact-title">Let’s talk</h2>
+        <a className="dossier-contact-email" href={`mailto:${email}`}>{email}</a>
+        <nav aria-label="Elsewhere">
+          <a href="https://www.linkedin.com/in/konduri-anirudh/" target="_blank" rel="noreferrer">LinkedIn <Arrow /></a>
+          <a href="/resume.pdf" target="_blank" rel="noreferrer">Résumé <Arrow /></a>
+        </nav>
+      </section>
     </>
   );
 }
@@ -356,9 +370,6 @@ function Experience() {
           </p>
         </div>
         <p className="lead">{id === "apm" ? "I work on Spot, Revspot’s AI advertising product." : role.intro}</p>
-        {id === "apm" && <div className="mobile-overview-jump">
-          <Action to="/experience#all-work-areas">Explore all five work areas</Action>
-        </div>}
         {id === "apm" && <nav className="practice-index" aria-label="Current product work">
           {practice.map(({ title, text, to }) => (
             <Go key={title} to={to}>
@@ -437,9 +448,6 @@ function Projects() {
         <p className="projects-intro">
           Independent projects on evidence review, ad launches, and conversion reporting.
         </p>
-        <div className="mobile-overview-jump">
-          <Action to="/projects#more-projects">Browse earlier projects</Action>
-        </div>
         <div className="previous-featured selected-work">
           {featured.map((name) => {
             const p = archive.find((item) => item.title === name);
