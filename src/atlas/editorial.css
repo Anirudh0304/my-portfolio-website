@@ -1,0 +1,364 @@
+/* The paper spread opens into a single reading sheet on smaller screens. */
+.home-selected {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid currentColor;
+}
+.home-selected > h2 {
+  margin: .7em 0;
+  font-size: clamp(17px, 1.7cqw, 23px);
+  font-weight: 650;
+}
+.home-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(14px, 2cqw, 28px);
+  align-items: center;
+  padding: clamp(12px, 1.35cqw, 22px);
+  background: #faf8efdb;
+  border: 1px solid #07174f38;
+  text-decoration: none;
+}
+.home-case-copy h3 {
+  font-size: clamp(19px, 2.25cqw, 32px);
+  font-weight: 720;
+  line-height: 1.08;
+}
+.home-case-copy p {
+  margin-top: .55em;
+  font-size: clamp(14px, 1.2cqw, 18px);
+  line-height: 1.45;
+}
+.home-case-action,
+.home-selected-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.home-case-action {
+  margin-top: .7em;
+  color: var(--orange);
+  font-size: clamp(14px, 1.15cqw, 17px);
+  font-weight: 650;
+}
+.home-case-image,
+.home-case > .media-unavailable {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: top left;
+  border: 1px solid #07174f38;
+}
+.home-selected-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  border-bottom: 1px solid #07174f38;
+}
+.home-selected-links a {
+  min-height: 44px;
+  font-weight: 600;
+  font-size: clamp(14px, 1.15cqw, 17px);
+}
+.case-overview {
+  margin-block: clamp(18px, 2cqw, 30px);
+  padding: clamp(14px, 1.6cqw, 22px);
+  background: #f8f5eccc;
+  border-block: 1px solid #07174f38;
+  font-size: clamp(15px, 1.25cqw, 19px);
+  line-height: 1.5;
+}
+.case-overview > div + div {
+  margin-top: .65em;
+  padding-top: .65em;
+  border-top: 1px solid #07174f26;
+}
+.case-overview dt {
+  font-weight: 700;
+}
+.case-overview dd {
+  margin-inline-start: 0;
+  max-width: 65ch;
+}
+@media (hover: hover) {
+  .home-case:hover {
+    background-color: #fffdf5;
+  }
+  .home-case:hover .home-case-action {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@media (min-width: 60.0625em) {
+  .route-home .home-centre {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85cqw 2cqw;
+    padding-block: 2.6cqw 3.3cqw;
+  }
+  .route-home .home-centre h1 {
+    font-size: clamp(44px, 6.7cqw, 96px);
+    line-height: .97;
+  }
+  .route-home .home-bio .home-lede {
+    font-size: clamp(17px, 1.75cqw, 29px);
+    line-height: 1.25;
+  }
+  .home-selected {
+    margin-top: .9cqw;
+  }
+  .route-home .home-current h2 {
+    font-size: clamp(16px, 1.4cqw, 24px);
+    font-weight: 680;
+  }
+  .route-home .home-current section {
+    margin-top: .55em;
+  }
+  .sheet:has(.project-detail):has(> .paper:not([hidden])) > .paper {
+    visibility: hidden;
+  }
+  .sheet:has(.project-detail):has(> .paper:not([hidden]))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-image: url("/materials/paper.webp") 14% 0 12% fill / 9.333cqw 0 8cqw stretch;
+    filter: drop-shadow(0 8px 18px rgb(58 48 30 / .14));
+  }
+  .project-detail .case-overview > div {
+    display: grid;
+    grid-template-columns: minmax(7em, 22%) minmax(0, 1fr);
+    gap: 0 1em;
+  }
+}
+
+@media (max-width: 60em) {
+  :root {
+    --dossier-desk: #e3e8ec;
+    --dossier-stock: #f7f6f0;
+    --dossier-gutter: clamp(18px, 5.7vw, 36px);
+    scrollbar-color: #859bb3 var(--dossier-desk);
+  }
+  .sheet .site-header {
+    width: min(calc(100% - 24px), 680px);
+    max-width: none;
+    padding-inline: var(--dossier-gutter);
+    color: var(--ink);
+    border-bottom: 0;
+  }
+  .sheet .masthead {
+    min-height: 60px;
+    padding-block: 4px;
+  }
+  .masthead .brand {
+    font-size: 23px;
+    min-height: 44px;
+    align-content: center;
+  }
+  .masthead .utilities {
+    gap: clamp(8px, 3vw, 24px);
+    font-size: .9rem;
+    font-weight: 600;
+  }
+  .utilities a[aria-current],
+  .utilities a:active,
+  .brand:active {
+    color: var(--orange);
+  }
+  .sheet .dossier-layout {
+    display: block;
+    width: min(calc(100% - 24px), 680px);
+    max-width: none;
+    margin: 0 auto 8px;
+  }
+  .dossier-layout::before,
+  .dossier-layout::after {
+    content: none;
+  }
+  .sheet .dossier-body {
+    border-radius: 0 0 3px 3px;
+    background: var(--dossier-stock);
+    box-shadow: 0 4px 16px rgb(25 44 61 / .09);
+  }
+  .sheet .dossier-tabs {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    max-height: none;
+    width: auto;
+    overflow: visible;
+    gap: 0 clamp(4px, 2vw, 15px);
+    margin: 0;
+    padding: 0 var(--dossier-gutter);
+    background: #d1dfeb url("/materials/dossier-stock.webp") 0 0 / 420px 420px;
+    background-blend-mode: multiply;
+    border-bottom: 1px solid #8295a9;
+    border-radius: 4px 4px 0 0;
+  }
+  .sheet .dossier-tabs a:nth-child(n) {
+    flex: 0 1 auto;
+    min-height: 44px;
+    width: auto;
+    padding: 2px clamp(6px, 2.5vw, 16px) 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font: 600 .94rem / 1.25 Inter, sans-serif;
+  }
+  .sheet .dossier-tabs a[aria-current] {
+    color: var(--orange);
+    border-bottom-color: currentColor;
+  }
+  .dossier-tabs span {
+    writing-mode: horizontal-tb;
+  }
+  .sheet .dossier-tabs a[aria-current] span {
+    text-decoration: none;
+  }
+  .sheet .home-centre {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 14px 12px;
+    margin: 0;
+    padding-top: clamp(24px, 6vw, 42px);
+  }
+  .sheet .home-centre h1 {
+    font-size: clamp(2.25rem, 12.8cqw, 3.8rem);
+    font-weight: 760;
+    line-height: .97;
+  }
+  .sheet .home-identity .mobile-intro-role {
+    margin-top: 12px;
+    font-size: 1rem;
+    line-height: 1.38;
+  }
+  .sheet .home-bio,
+  .sheet .home-lede {
+    margin: 0;
+  }
+  .sheet .home-bio .home-lede {
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  .home-selected {
+    margin-top: 9px;
+  }
+  .home-case {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0 0 15px;
+    border: 0;
+    background: transparent;
+  }
+  .home-case-image,
+  .home-case > .media-unavailable {
+    grid-row: 1;
+    aspect-ratio: 2.1 / 1;
+  }
+  .home-case-copy h3 {
+    font-size: clamp(1.35rem, 5.8cqw, 1.8rem);
+  }
+  .home-case-copy p {
+    max-width: 55ch;
+    font-size: 1rem;
+  }
+  .home-selected-links {
+    border-top: 1px solid #07174f38;
+    border-bottom: 0;
+  }
+  .route-home .home-current {
+    margin-top: 1.2rem;
+  }
+  .route-home .home-current h2,
+  .experience .practice-index strong {
+    font-family: Inter, sans-serif;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+  .sheet .chapter h1 {
+    font-size: clamp(2rem, 9.5cqw, 3.6rem);
+    font-weight: 750;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .sheet :is(.role-heading h2, .selected-work h2, .detail-sections h2) {
+    font-weight: 710;
+  }
+  .sheet .mobile-role-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    padding: 0;
+    border-bottom: 1px solid #07174f38;
+    border-radius: 0;
+    background: none;
+  }
+  .sheet .mobile-role-picker a {
+    padding: 0 4px;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+  }
+  .sheet .mobile-role-picker a[aria-current] {
+    border-bottom-color: currentColor;
+    color: var(--orange);
+    background: none;
+  }
+  .sheet .projects-chapter .preview-image img,
+  .sheet .detail-image img {
+    width: 100%;
+    max-height: none;
+    aspect-ratio: 1.9 / 1;
+    object-fit: cover;
+    object-position: top left;
+    border: 1px solid #07174f38;
+  }
+  .sheet .register-rows article h4 {
+    font-size: 1.15rem;
+    font-weight: 680;
+  }
+  .sheet .register-rows .project-summary {
+    margin-top: .25em;
+    font-size: .95rem;
+  }
+  .sheet .register-rows article > span {
+    font-size: .85rem;
+  }
+  .sheet .project-detail h1 {
+    text-wrap: pretty;
+  }
+  .sheet .project-detail > .lead {
+    margin-top: .75rem;
+  }
+  .sheet .case-overview {
+    background: #e7edf2;
+    padding: 13px 15px;
+  }
+  .sheet .mobile-project-contents {
+    position: static;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    overflow: visible;
+    margin-inline: 0;
+    padding: 0;
+    background: none;
+  }
+  .sheet .mobile-project-contents a {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    white-space: normal;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  .sheet .chapter .detail-sections section[id] {
+    scroll-margin-top: 20px;
+  }
+}

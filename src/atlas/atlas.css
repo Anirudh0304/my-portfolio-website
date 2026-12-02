@@ -99,13 +99,15 @@ h1:focus {
 h1,
 h2,
 h3,
+h4,
 p,
 blockquote {
   margin: 0;
 }
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: Alan, Inter, sans-serif;
   line-height: 1.02;
   text-wrap: balance;
@@ -548,7 +550,7 @@ img {
   padding: 1.6cqw 0;
   border-top: 1px solid;
 }
-.project-register h3 {
+.project-register h4 {
   font-size: 2cqw;
 }
 .project-register .project-summary {
@@ -699,7 +701,7 @@ img {
   padding-left: 1.3em;
   line-height: 1.6;
 }
-.detail-aside > p {
+.detail-aside .fold-sticky > p {
   margin: 2cqw 0;
 }
 .planned-detail h2 {
@@ -1186,7 +1188,7 @@ img {
     padding: 23px 0;
     gap: 10px;
   }
-  .project-register h3 {
+  .project-register h4 {
     font-size: 24px;
   }
   .project-register .project-summary {
@@ -1301,7 +1303,7 @@ img {
   .detail-sections p {
     font-size: 17px;
   }
-  .detail-aside > p {
+  .detail-aside .fold-sticky > p {
     margin: 25px 0;
   }
   .planned-detail h2 {
@@ -2495,7 +2497,7 @@ html:has(.image-dialog[open]) {
     text-decoration-thickness: 2px;
   }
   .desktop-coming-next,
-  .detail-aside > .print-label:has(+ .in-project),
+  .detail-aside .fold-sticky > .print-label:has(+ .in-project),
   .detail-aside .in-project {
     display: none;
   }
@@ -2690,7 +2692,7 @@ html:has(.image-dialog[open]) {
     padding-block: 0.2em;
   }
   .themes h3,
-  .project-register h3,
+  .project-register h4,
   .detail-sections h2 {
     line-height: 1.15;
   }

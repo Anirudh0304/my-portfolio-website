@@ -2,7 +2,7 @@ export const roles = {
   apm: {
     company: "Revspot.ai",
     title: "Associate Product Manager",
-    date: "September 2026 — Present",
+    date: "September 2026 to present",
     place: "Bengaluru, India",
     intro:
       "I work on Spot, Revspot’s AI advertising product, turning campaign problems into AI-agent workflows, product requirements, and decisions teams can trust.",
@@ -34,7 +34,7 @@ export const roles = {
   intern: {
     company: "Revspot.ai",
     title: "Product Management Intern",
-    date: "June — August 2026",
+    date: "June to August 2026",
     place: "Bengaluru, India",
     intro:
       "Translated recurring advertising problems into AI skills, product specifications, evaluation frameworks, and reusable workflows before moving into the APM role.",
@@ -54,7 +54,7 @@ export const roles = {
   gro: {
     company: "GroGoliath",
     title: "Social Media Manager",
-    date: "June — August 2024",
+    date: "June to August 2024",
     place: "Earlier marketing work",
     intro:
       "Worked on social media planning, performance reporting, and email campaigns for client accounts.",
@@ -233,6 +233,11 @@ export const archive = [
 // Technical descriptions retained from the original portfolio; no performance claims.
 export const previousDetails = {
   "Tender Amendment Review": {
+    overview: [
+      ["Problem", "A tender revision can change a deadline or the commercial case after the team has approved the bid."],
+      ["Decision", "Reopen an approval when a verified change touches a field it depends on. Send ambiguous changes for human review."],
+      ["Validation", "Replayed eight comparisons across two public tender histories. A practitioner test and buyer-pack verification remain open."],
+    ],
     stack: ["Find a Tender OCDS releases", "Python data replay", "JavaScript", "Deterministic approval rules"],
     sections: [
       {

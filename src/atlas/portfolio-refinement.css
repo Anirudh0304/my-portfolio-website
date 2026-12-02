@@ -524,7 +524,543 @@
     height: 18px;
     color: var(--orange);
   }
-  .project-register article h3 {
+  .project-register article h4 {
     padding-right: 28px;
+  }
+}
+
+/* Jury findings pass (2026-12-02) ------------------------------------- */
+
+/* Case study, desktop: every body paragraph and source list reads in the
+   wide column; only the section heading sits in the narrow one. */
+@media (min-width: 60.0625em) {
+  .detail-sections section > :not(h2) {
+    grid-column: 2;
+  }
+  .detail-sections section > h2 {
+    grid-row: 1 / span 6;
+    align-self: start;
+  }
+  .detail-sections section > ul {
+    margin: 0;
+  }
+  .detail-image img {
+    aspect-ratio: 16 / 10;
+  }
+
+  /* Experience: the right column ends above the footer rule. */
+  .route-experience .role-history {
+    top: 8.4cqw;
+  }
+  .route-experience .role-history .annotation {
+    margin-top: 1.1cqw;
+  }
+  .route-experience .role-history .education-note {
+    margin-top: 0.9cqw;
+    padding-top: 1cqw;
+  }
+  .route-experience .role-history section + section {
+    margin-top: 1cqw;
+    padding-top: 1cqw;
+  }
+
+  /* Contact and 404 fit one screen, like Home and Experience. */
+  .route-contact,
+  .sheet:has(.not-found) {
+    width: min(100% - 32px, 2200px, calc((100svh - 32px) * 1.46));
+    max-width: none;
+    margin: 16px auto;
+  }
+
+}
+
+/* 404: a real set of ways back in, sized like the footer actions. */
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 1.8em;
+}
+.not-found-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-family: Alan, Inter, sans-serif;
+  font-size: clamp(20px, 1.8cqw, 30px);
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+.not-found-links .arrow {
+  width: 0.8em;
+  height: 0.8em;
+  color: var(--orange);
+}
+
+/* Hover in the paper language: a rust rule sweeps in under the link like a
+   pen stroke, arrows travel in their direction, rows and images lift off
+   the sheet. Pointer devices only; reduced motion keeps the end state. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.index nav a, .right-fold h2 a, .proof-links a, .action, .back-link,
+      .previous-chapter, .email-address, .contact-links a, .utilities a,
+      .brand, .text-button, .not-found-links a, .detail-sections a,
+      .practice-index a strong, .home-current h2 a) {
+    background-image: linear-gradient(var(--orange), var(--orange));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 2px;
+    transition: background-size .32s cubic-bezier(.23, 1, .32, 1), color .2s ease;
+  }
+  :is(.index nav a, .right-fold h2 a, .proof-links a, .action, .back-link,
+      .previous-chapter, .email-address, .contact-links a, .utilities a,
+      .brand, .text-button, .not-found-links a, .detail-sections a,
+      .home-current h2 a):hover,
+  .practice-index a:hover strong {
+    background-size: 100% 2px;
+    color: var(--orange);
+  }
+  .arrow {
+    transition: transform .25s cubic-bezier(.23, 1, .32, 1);
+  }
+  a:hover > .arrow,
+  button:hover > .arrow,
+  .practice-index a:hover .arrow,
+  .detail-image:hover .arrow {
+    transform: translateX(4px);
+  }
+  :is(.back-link, .previous-chapter):hover > .arrow {
+    transform: translateX(-4px);
+  }
+  a[target="_blank"]:hover > .arrow,
+  .detail-image:hover span .arrow {
+    transform: translate(3px, -3px);
+  }
+
+  .preview-image,
+  .detail-image {
+    overflow: hidden;
+  }
+  .preview-image img,
+  .detail-image img {
+    transition: transform .45s cubic-bezier(.23, 1, .32, 1), box-shadow .45s ease;
+  }
+  .preview-image:hover img,
+  .detail-image:hover img {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  .previous-featured article,
+  .project-register article,
+  .practice-index a {
+    transition: transform .3s cubic-bezier(.23, 1, .32, 1), box-shadow .3s ease;
+  }
+  .previous-featured article:has(a:hover),
+  .project-register article:has(a:hover) {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 22px -18px rgb(7 23 79 / .55);
+  }
+  .practice-index a:hover {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrow,
+  .preview-image img,
+  .detail-image img,
+  .previous-featured article,
+  .project-register article,
+  .practice-index a {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 60em) {
+  /* Catalogue arrows never collide with the description. */
+  .project-register .project-summary,
+  .project-register article > span {
+    padding-right: 36px;
+  }
+  /* Case-study source links are full tap targets. */
+  .detail-sections li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .detail-image img {
+    aspect-ratio: 16 / 10;
+  }
+  /* Contact card: "Copy address" sits on the same line as "Open email". */
+  .email-actions {
+    align-items: center;
+  }
+  .email-actions .text-button {
+    border-bottom: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .correspondence {
+    padding-bottom: 18px;
+  }
+}
+
+/* Jury pass 2 (2026-12-02) -------------------------------------------- */
+
+@media (min-width: 60.0625em) {
+  /* One sheet for every page: same width, same margin, so the logo, header
+     rule and folds sit in the same place whichever chapter is open. */
+  .sheet.sheet {
+    --home-width: min(100% - 32px, 2400px, calc((100svh - 32px) * 1.5));
+    width: var(--home-width);
+    max-width: none;
+    margin: 16px auto;
+  }
+
+  /* Desktop hit areas: an invisible 44 px band around small links, so the
+     underline stays under the text. */
+  :is(.utilities a, .in-project a, .back-link, .contact-links > a, .proof-links a,
+      .previous-chapter, .folio > .action, .right-fold h2 a, .project-discovery nav a,
+      .previous-featured .action, .project-register .action, .detail-sections a,
+      .not-found-links a, .project-demo, .email-actions .action, .text-button,
+      .catalogue-continuation > .action, .right-fold .action) {
+    position: relative;
+  }
+  :is(.utilities a, .in-project a, .back-link, .contact-links > a, .proof-links a,
+      .previous-chapter, .folio > .action, .right-fold h2 a, .project-discovery nav a,
+      .previous-featured .action, .project-register .action, .detail-sections a,
+      .not-found-links a, .project-demo, .email-actions .action, .text-button,
+      .catalogue-continuation > .action, .right-fold .action)::before {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+
+  /* Contact shows as the current page in the header, like the chapters. */
+  .utilities a[aria-current="page"] {
+    color: var(--orange);
+    background-image: linear-gradient(var(--orange), var(--orange));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 2px;
+  }
+
+  /* Case study: both side panels travel with the reader. */
+  .sheet:has(.project-detail:not(.planned-detail)) .index,
+  .sheet:has(.project-detail:not(.planned-detail)) .detail-aside {
+    bottom: 12cqw;
+  }
+  .sheet:has(.project-detail:not(.planned-detail)) .index-sticky,
+  .fold-sticky {
+    position: sticky;
+    top: 28px;
+  }
+  .sheet:has(.project-detail:not(.planned-detail)) .signature {
+    display: none;
+  }
+  .in-project a {
+    display: block;
+    width: fit-content;
+    transition: color .2s ease, transform .25s cubic-bezier(.23, 1, .32, 1);
+  }
+  .in-project a[aria-current="location"] {
+    color: var(--orange);
+    font-weight: 650;
+    transform: translateX(0.6cqw);
+  }
+  .in-project a[aria-current="location"]::after {
+    content: "";
+    position: absolute;
+    left: -0.9cqw;
+    top: 50%;
+    width: 0.45cqw;
+    height: 2px;
+    background: var(--orange);
+  }
+
+  /* Case-study screenshot: fills its frame, cropped to the top of the app,
+     no black bars. */
+  .detail-image img {
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top center;
+    background: #f4f6f8;
+    border: 1px solid #07174f40;
+  }
+
+  /* Projects: thumbnails fill the card width and crop to a readable corner
+     of the app instead of shrinking the whole screen. */
+  .projects-chapter .preview-image {
+    display: block;
+    border: 1px solid #07174f40;
+    background: #f4f6f8;
+  }
+  .projects-chapter .preview-image img {
+    width: 100%;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: left top;
+    background: transparent;
+  }
+
+  /* Projects, right fold: an index of the archive by area (no repeats). */
+  .project-discovery nav {
+    display: grid;
+  }
+  .project-discovery nav a {
+    display: grid;
+    gap: .2em;
+    padding-block: .85cqw;
+    border-top: 1px solid #07174f50;
+    font-family: Alan, Inter, sans-serif;
+    font-size: clamp(16px, 1.45cqw, 26px);
+    font-weight: 750;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+  .project-discovery nav a:last-child {
+    border-bottom: 1px solid #07174f50;
+  }
+  .project-discovery .group-count {
+    font-family: Inter, system-ui, sans-serif;
+    font-size: clamp(13px, 1.05cqw, 18px);
+    font-weight: 450;
+  }
+
+  /* More projects: grouped, and laid on the sheet's own columns so no text
+     crosses a crease. Group names in the left panel, entries in the centre
+     panel, kind and link in the right panel. */
+  .route-projects .previous-inner {
+    padding-inline: 0;
+  }
+  .route-projects .previous-heading {
+    margin-inline: 4.1cqw 3.7cqw;
+  }
+  .route-projects .project-register {
+    margin-inline: 4.1cqw 3.7cqw;
+  }
+  .register-group {
+    display: grid;
+    grid-template-columns: 18.1cqw minmax(0, 1fr);
+    border-top: 1px solid;
+    scroll-margin-top: 24px;
+  }
+  .register-group-title {
+    padding: 1.6cqw 2cqw 0 0;
+    font-size: clamp(16px, 1.45cqw, 26px);
+    line-height: 1.15;
+  }
+  .register-rows article {
+    grid-template-columns: minmax(0, 53.6cqw) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 3.2cqw;
+    row-gap: .5cqw;
+    align-items: start;
+  }
+  .register-rows article:first-child {
+    border-top: 0;
+  }
+  .register-rows article > div {
+    grid-row: 1 / span 2;
+  }
+  .register-rows article > span,
+  .register-rows article > .action {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .register-rows .project-summary {
+    max-width: 58ch;
+  }
+
+  /* 404: the right panel offers a place to start. */
+  .not-found-aside {
+    top: 12cqw;
+  }
+  .not-found-aside h2 {
+    font-size: clamp(18px, 1.8cqw, 30px);
+  }
+  .not-found-aside section > p {
+    font-size: clamp(13px, 1.15cqw, 18px);
+  }
+
+  /* Contact: the right panel says where and when. */
+  .contact-topics {
+    margin-top: 1cqw;
+    max-width: 52ch;
+    font-size: clamp(14px, 1.2cqw, 20px);
+  }
+  .contact-place {
+    margin-top: 2.4cqw;
+    padding-top: 1.4cqw;
+    border-top: 1px solid #07174f50;
+    font-size: clamp(13px, 1.1cqw, 18px);
+    line-height: 1.35;
+  }
+  .contact-place span {
+    display: block;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-size: .85em;
+    margin-bottom: .3em;
+  }
+}
+
+/* Case-study sources read as citations: numbered, with where they live. */
+.sources {
+  margin-top: 1em;
+  padding-top: .7em;
+  border-top: 1px dashed #07174f60;
+}
+.sources-label {
+  font-weight: 700;
+  font-size: .8em;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.detail-sections .sources ol {
+  margin: .35em 0 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.detail-sections .sources li + li {
+  margin-top: .3em;
+}
+.detail-sections .sources li::marker {
+  color: var(--orange);
+  font-weight: 700;
+}
+.source-host {
+  display: block;
+  font-size: .85em;
+  opacity: .72;
+}
+
+/* Mobile: grouped register keeps the existing card rows. */
+@media (max-width: 60em) {
+  .register-group + .register-group {
+    margin-top: 18px;
+  }
+  .register-group-title {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .not-found-aside {
+    margin-top: 24px;
+  }
+  .not-found-aside section + section {
+    margin-top: 14px;
+  }
+  .contact-topics {
+    margin-top: 10px;
+  }
+  .contact-place {
+    margin-top: 18px;
+    font-size: 15px;
+  }
+  .contact-place span {
+    display: block;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+}
+
+/* Hover, pass 2: main actions get a paper response, not only a colour. */
+@media (hover: hover) and (pointer: fine) {
+  /* Primary CTAs: the rust stroke fills the word like an ink stamp and the
+     label lifts off the sheet. */
+  :is(.home-invitation .action, .folio > .action, .catalogue-continuation > .action,
+      .email-actions .action, .project-demo) {
+    padding-inline: .3em;
+    margin-inline: -.3em;
+    border-radius: 2px;
+    transition: background-size .35s cubic-bezier(.23, 1, .32, 1), color .2s ease,
+      transform .3s cubic-bezier(.23, 1, .32, 1), box-shadow .3s ease;
+  }
+  :is(.home-invitation .action, .folio > .action, .catalogue-continuation > .action,
+      .email-actions .action, .project-demo):hover {
+    background-size: 100% 100%;
+    color: #fbf6ec;
+    transform: translateY(-2px) rotate(-.4deg);
+    box-shadow: 2px 4px 0 rgb(7 23 79 / .22);
+  }
+  :is(.home-invitation .action, .folio > .action, .catalogue-continuation > .action,
+      .email-actions .action, .project-demo):hover .arrow {
+    color: inherit;
+  }
+
+  /* Explore: the row shades like a tab pulled from the file. */
+  .index nav > a {
+    transition: background-color .25s ease, box-shadow .25s ease, color .2s ease;
+  }
+  .index nav > a > span {
+    transition: transform .3s cubic-bezier(.23, 1, .32, 1);
+  }
+  .index nav > a:hover {
+    background-color: rgb(7 23 79 / .06);
+    box-shadow: inset 3px 0 0 var(--orange);
+  }
+  .index nav > a:hover > span {
+    transform: translateX(.7cqw);
+  }
+
+  /* Header links and side-panel indexes lift slightly. */
+  .utilities a,
+  .project-discovery nav a,
+  .not-found-aside h2 a {
+    transition: background-size .32s cubic-bezier(.23, 1, .32, 1), color .2s ease,
+      transform .25s cubic-bezier(.23, 1, .32, 1);
+  }
+  .utilities a:hover {
+    transform: translateY(-2px);
+  }
+  .project-discovery nav a:hover {
+    color: var(--orange);
+    transform: translateX(4px);
+  }
+  .in-project a:hover {
+    color: var(--orange);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .index nav > a > span,
+  .utilities a,
+  .project-discovery nav a,
+  .in-project a,
+  :is(.home-invitation .action, .folio > .action, .catalogue-continuation > .action,
+      .email-actions .action, .project-demo) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Scrolling: the paper's drop shadows are painted once on their own layer
+   instead of on every scroll frame. */
+@media (max-width: 60em) {
+  .dossier-layout::before,
+  .dossier-layout::after {
+    will-change: transform;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .coming-next li a {
+    background-image: linear-gradient(var(--orange), var(--orange));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 2px;
+    transition: background-size .32s cubic-bezier(.23, 1, .32, 1), color .2s ease;
+  }
+  .coming-next li a:hover {
+    background-size: 100% 2px;
+    color: var(--orange);
   }
 }

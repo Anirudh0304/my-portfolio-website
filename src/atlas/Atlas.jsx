@@ -30,6 +30,7 @@ const task = "/screenshots/task.webp";
 import "./atlas.css";
 import "./dossier.css";
 import "./portfolio-refinement.css";
+import "./editorial.css";
 const email = "kondurianirudh0304@gmail.com";
 const siteOrigin = "https://kondurianirudh.netlify.app";
 /* Writing stays hidden until one real, published piece exists. Set to true
@@ -45,6 +46,13 @@ const afterProjects = showWriting
   ? ["/writing", "Continue to Writing", "Earlier builds. Next, the thinking behind the work."]
   : ["/contact", "Let’s talk", "That’s the work so far."];
 const featured = ["Tender Amendment Review", "Negative Keyword Preflight"];
+// "More projects", grouped by the kind of work rather than one long list.
+const registerGroups = [
+  ["Product tools", ["Conversion Discrepancy Triage"]],
+  ["Machine learning & NLP", ["TrendSage Lite", "XAI Governance"]],
+  ["Data & analytics", ["SQL Data Warehouse", "QuantPEGY", "Uber Analysis Dashboard", "HR Analytics"]],
+  ["Software", ["Task Manager"]],
+];
 const images = {
   "Tender Amendment Review": "/screenshots/tender-amendment-review.webp",
   "Negative Keyword Preflight": "/screenshots/preflight.webp",
@@ -57,23 +65,25 @@ const images = {
   "Task Manager": task,
 };
 const pageTitle = (pathname, projectId) => {
-  if (pathname === "/") return "Konduri Anirudh — Product Management";
-  if (pathname === "/experience") return "Experience — Konduri Anirudh";
-  if (pathname === "/projects") return "Projects — Konduri Anirudh";
-  if (pathname === "/writing") return "Writing — Konduri Anirudh";
-  if (pathname === "/contact") return "Contact — Konduri Anirudh";
+  if (pathname === "/") return "Anirudh — Product Management";
+  if (pathname === "/experience") return "Experience — Anirudh";
+  if (pathname === "/projects") return "Projects — Anirudh";
+  if (pathname === "/writing") return "Writing — Anirudh";
+  if (pathname === "/contact") return "Contact — Anirudh";
   if (pathname.startsWith("/projects/")) {
     const project =
       projects[projectId] || archive.find((item) => slug(item.title) === projectId);
     return project
-      ? `${project.title} — Konduri Anirudh`
-      : "Projects — Konduri Anirudh";
+      ? `${project.title} — Anirudh`
+      : "Page not found — Anirudh";
   }
-  return "Konduri Anirudh — Product Management";
+  return "Page not found — Anirudh";
 };
 const slug = (t) => t.toLowerCase().replaceAll(" ", "-");
 const anchor = (t) =>
   t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const sourceHost = (href) =>
+  /^https?:/.test(href) ? new URL(href).hostname.replace(/^www\./, "") : "Data from this demo";
 const practice = [
   ["Campaign launches", "Turn setup, targeting and budget problems into safer launch flows."],
   ["AI workflow evaluation", "Use structured evaluations to see what works and what needs to change."],
@@ -183,16 +193,9 @@ function Header() {
   return (
     <div className="site-header">
       <header className="masthead">
-        {location.pathname === "/" ? (
-          <Go className="brand brand-mark" to="/" aria-label="Konduri Anirudh, home">
-            KA
-          </Go>
-        ) : (
-          <Go className="brand" to="/" aria-label="Konduri Anirudh, home">
-            <span className="desktop-brand">Konduri Anirudh</span>
-            <span className="mobile-brand">KA</span>
-          </Go>
-        )}
+        <Go className="brand" to="/" aria-label="Anirudh, home">
+          Anirudh
+        </Go>
         <span className="mobile-specialty">Product management</span>
         <span className="discipline">Product · AI workflows · Analytics</span>
         <div className="utilities">
@@ -219,22 +222,13 @@ function DossierTabs() {
     </nav>
   );
 }
-function DossierLocation() {
-  const { pathname } = useLocation();
-  const chapter = pathname === "/contact" ? ["/contact", "Contact"]
-    : chapters.find(([url]) => url === "/" ? pathname === "/" : pathname.startsWith(url));
-  return (
-    <nav className="dossier-location" aria-label="Current chapter">
-      <Go to={chapter?.[0] || "/"}>{chapter?.[1] || "Portfolio"}</Go>
-      <span aria-hidden="true" />
-    </nav>
-  );
-}
 function Index() {
   return (
     <aside className="index" aria-label="Portfolio navigation">
-      <Label>Explore</Label>
-      <Navigation />
+      <div className="index-sticky">
+        <Label>Explore</Label>
+        <Navigation />
+      </div>
       <p className="signature">
         <span>Based in</span>
         Bengaluru, India
@@ -264,67 +258,41 @@ function Footer({ to, title, children }) {
   );
 }
 function Home() {
-  const [portraitFailed, setPortraitFailed] = useState(false);
+  const [leadTitle, secondTitle] = featured;
+  const lead = archive.find(({ title }) => title === leadTitle);
   return (
     <>
       <div className="centre home-centre">
         <div className="home-identity">
-          <h1 tabIndex={-1}>
-            Konduri
-            <br />
-            Anirudh
-          </h1>
+          <h1 tabIndex={-1}>Anirudh</h1>
           <p className="mobile-intro-role">Associate Product Manager at <strong>Revspot.ai</strong></p>
         </div>
-        {portraitFailed ? (
-          <p
-            className="portrait portrait-unavailable"
-            role="img"
-            aria-label="Portrait of Konduri Anirudh unavailable"
-          >
-            Portrait unavailable
-          </p>
-        ) : (
-          <img
-            className="portrait"
-            src="/materials/portrait.webp"
-            alt="Portrait of Konduri Anirudh"
-            width="659"
-            height="696"
-            onError={() => setPortraitFailed(true)}
-          />
-        )}
         <div className="home-bio">
           <p className="home-lede">
             I build and evaluate AI workflows for advertising.
           </p>
         </div>
-        <div className="home-invitation">
-          <Action to="/projects">See selected work</Action>
-        </div>
+        <section className="home-selected" aria-labelledby="selected-work-title">
+          <h2 id="selected-work-title">Selected work</h2>
+          <Go className="home-case" to={`/projects/${slug(leadTitle)}`}>
+            <div className="home-case-copy">
+              <h3>{leadTitle}</h3>
+              <p>{lead.text}</p>
+              <span className="home-case-action">Read the case study <Arrow direction="right" /></span>
+            </div>
+            <Screenshot
+              className="home-case-image"
+              src={images[leadTitle]}
+              data-project-image={slug(leadTitle)}
+              alt=""
+            />
+          </Go>
+          <div className="home-selected-links">
+            <Go to={`/projects/${slug(secondTitle)}`}>{secondTitle} <Arrow direction="right" /></Go>
+            <Go to="/projects">All projects <Arrow direction="right" /></Go>
+          </div>
+        </section>
       </div>
-      <section className="folio home-folio" aria-label="Selected work">
-        <span>Start with</span>
-        <nav className="proof-links" aria-label="Selected work links">
-          {featured.map((title) => (
-            <Go key={title} to={`/projects/${slug(title)}`}>
-              {title} <Arrow direction="right" />
-            </Go>
-          ))}
-        </nav>
-      </section>
-      <section className="dossier-feature" aria-label="Featured projects">
-        {featured.map((name) => {
-          const p = archive.find((item) => item.title === name);
-          return (
-            <Go key={name} to={`/projects/${slug(name)}`}>
-              <h2>{name}</h2>
-              {p && <p>{p.text}</p>}
-              <Arrow direction="right" />
-            </Go>
-          );
-        })}
-      </section>
       <aside className="right-fold home-current" aria-label="Current product work">
         <Label>Current work</Label>
         {practice.map(({ title, text, to }) => (
@@ -455,7 +423,7 @@ function Projects() {
               <article key={name}>
                 <h2>{name}</h2>
                 <p>{p.text}</p>
-                {images[name] && <Go to={`/projects/${slug(name)}`} className="preview-image">
+                {images[name] && <Go to={`/projects/${slug(name)}`} className="preview-image" aria-label={`${name} screenshot, open the case study`}>
                   <Screenshot
                     key={images[name]}
                     data-project-image={slug(name)}
@@ -464,7 +432,7 @@ function Projects() {
                     loading="lazy"
                   />
                 </Go>}
-                <Go to={`/projects/${slug(name)}`} className="action" aria-label={`View ${name} project`}>
+                <Go to={`/projects/${slug(name)}`} className="action" aria-label={`View project: ${name}`}>
                   View project <Arrow direction="right" />
                 </Go>
               </article>
@@ -472,14 +440,16 @@ function Projects() {
           })}
         </div>
       </article>
-      <aside className="right-fold project-discovery" aria-label="Other finished projects">
-        <Label>Also in the archive</Label>
-        {archive.filter((item) => ["XAI Governance", "SQL Data Warehouse"].includes(item.title)).map((item) => (
-          <section key={item.title}>
-            <h2><Go to={`/projects/${slug(item.title)}`}>{item.title}</Go></h2>
-            <p>{item.type}</p>
-          </section>
-        ))}
+      <aside className="right-fold project-discovery" aria-label="More projects by area">
+        <Label>More by area</Label>
+        <nav aria-label="More projects by area">
+          {registerGroups.map(([group, titles]) => (
+            <a key={group} href={`#${anchor(group)}`}>
+              <span>{group}</span>
+              <span className="group-count">{titles.length} {titles.length === 1 ? "project" : "projects"}</span>
+            </a>
+          ))}
+        </nav>
       </aside>
       <nav className="catalogue-continuation" aria-label="Continue through projects">
         <Action to="/projects#more-projects">See more projects</Action>
@@ -491,20 +461,25 @@ function Projects() {
             <h2>More projects</h2>
           </header>
           <div className="project-register">
-            {archive
-              .filter((item) => !featured.includes(item.title))
-              .map((item) => (
-                <article key={item.title}>
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p className="project-summary">{item.text}</p>
-                  </div>
-                  <span>{item.type}</span>
-                  <Go to={`/projects/${slug(item.title)}`} className="action" aria-label={`View ${item.title} project`}>
-                    View project <Arrow direction="right" />
-                  </Go>
-                </article>
-              ))}
+            {registerGroups.map(([group, titles]) => (
+              <section className="register-group" key={group} id={anchor(group)} tabIndex={-1} aria-labelledby={`${anchor(group)}-title`}>
+                <h3 className="register-group-title" id={`${anchor(group)}-title`}>{group}</h3>
+                <div className="register-rows">
+                  {titles.map((title) => archive.find((item) => item.title === title)).map((item) => (
+                    <article key={item.title}>
+                      <div>
+                        <h4>{item.title}</h4>
+                        <p className="project-summary">{item.text}</p>
+                      </div>
+                      <span>{item.type}</span>
+                      <Go to={`/projects/${slug(item.title)}`} className="action" aria-label={`View project: ${item.title}`}>
+                        View project <Arrow direction="right" />
+                      </Go>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ))}
           </div>
           <ComingNext />
         </div>
@@ -570,6 +545,10 @@ function Contact() {
         <p className="lead">
           For a conversation about product, data, or something worth building.
         </p>
+        <p className="contact-topics">
+          I’m glad to talk about evaluating AI workflows, ad launch checks,
+          conversion reporting, or a product question you’re working through.
+        </p>
         <div className="correspondence">
           <Insert />
           <Label>To / Anirudh</Label>
@@ -609,6 +588,10 @@ function Contact() {
         <a href="/resume.pdf" target="_blank" rel="noreferrer">
           Résumé <Arrow />
         </a>
+        <p className="contact-place">
+          <span>Time zone</span>
+          India Standard Time (UTC+5:30)
+        </p>
       </aside>
       <Footer to="/" title="Back to the beginning" />
     </>
@@ -646,6 +629,21 @@ function ProjectDetail() {
   const dialog = useRef(null);
   const imageTrigger = useRef(null);
   const [failedImage, setFailedImage] = useState(null);
+  const [currentSection, setCurrentSection] = useState(null);
+  // Highlight the section being read in the "Project contents" panel.
+  useEffect(() => {
+    const nodes = [...document.querySelectorAll(".project-detail .detail-sections section[id]")];
+    if (!nodes.length || !("IntersectionObserver" in window)) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setCurrentSection(visible[0].target.id);
+      },
+      { rootMargin: "-30% 0px -55% 0px" },
+    );
+    nodes.forEach((n) => observer.observe(n));
+    return () => observer.disconnect();
+  }, [id]);
   if (!planned && !earlier) return <NotFound />;
   const item = planned || earlier;
   const detail = previousDetails[item.title];
@@ -654,12 +652,7 @@ function ProjectDetail() {
     { id: "project-build", title: "The build", paragraphs: [detail.build] },
     { id: "project-interface", title: "The interface", paragraphs: [detail.interface] },
   ] : []);
-  const ordered = [
-    ...featured,
-    ...archive
-      .filter((p) => !featured.includes(p.title))
-      .map((p) => p.title),
-  ];
+  const ordered = [...featured, ...registerGroups.flatMap(([, titles]) => titles)];
   const nextTitle = ordered[ordered.indexOf(item.title) + 1];
   const image = images[item.title];
   const imageFailed = !!image && failedImage === image;
@@ -694,6 +687,16 @@ function ProjectDetail() {
           </>
         ) : (
           <>
+            {detail?.overview && (
+              <dl className="case-overview">
+                {detail.overview.map(([label, summary]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{summary}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <nav className="mobile-project-contents" aria-label="Jump to project section">
               {sections.map(({ id: key, title }) => (
                 <Link key={key} to={`/projects/${id}#${key}`}>{title}</Link>
@@ -707,8 +710,8 @@ function ProjectDetail() {
                 disabled={imageFailed}
                 aria-label={
                   imageFailed
-                    ? `${item.title} screenshot unavailable`
-                    : `Enlarge ${item.title} screenshot`
+                    ? `Screenshot unavailable: ${item.title}`
+                    : `Enlarge screenshot: ${item.title}`
                 }
               >
                 <Screenshot
@@ -736,11 +739,20 @@ function ProjectDetail() {
                   <h2>{title}</h2>
                   {paragraphs.map((text) => <p key={text}>{text}</p>)}
                   {links && (
-                    <ul>
-                      {links.map(([label, href]) => (
-                        <li key={href}><a href={href}>{label}</a></li>
-                      ))}
-                    </ul>
+                    <div className="sources">
+                      <p className="sources-label">Sources</p>
+                      <ol>
+                        {links.map(([label, href]) => (
+                          <li key={href}>
+                            <a href={href} {...(/^https?:/.test(href) ? { target: "_blank", rel: "noreferrer" } : {})}>
+                              {label}
+                              {/^https?:/.test(href) && <span className="visually-hidden"> (opens in a new tab)</span>}
+                            </a>
+                            <span className="source-host">{sourceHost(href)}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
                   )}
                 </section>
               ))}
@@ -749,6 +761,7 @@ function ProjectDetail() {
         )}
       </article>
       <aside className="right-fold detail-aside" aria-label={planned ? "Planned project artifacts" : "Project details"}>
+        <div className="fold-sticky">
         <Label>{planned ? "Planned artifacts" : "Project contents"}</Label>
         {planned ? (
           <>
@@ -763,7 +776,7 @@ function ProjectDetail() {
           <>
             <nav className="in-project" aria-label="Project contents">
               {sections.map(({ id: key, title }) => (
-                <Link key={key} to={`/projects/${id}#${key}`}>
+                <Link key={key} to={`/projects/${id}#${key}`} aria-current={currentSection === key ? "location" : undefined}>
                   {title}
                 </Link>
               ))}
@@ -789,6 +802,7 @@ function ProjectDetail() {
             <p className="annotation">{detail.sections ? item.type : "Previous project"}</p>
           </>
         )}
+        </div>
       </aside>
       <Footer
         to={
@@ -828,11 +842,26 @@ function ProjectDetail() {
 function NotFound() {
   return (
     <>
-      <article className="centre chapter">
+      <article className="centre chapter not-found">
         <h1 tabIndex={-1}>A missing page.</h1>
-        <p className="lead">This address doesn’t lead to a chapter.</p>
-        <Action to="/">Return to About</Action>
+        <p className="lead">This address doesn’t lead to a chapter. Pick up the file from one of these.</p>
+        <nav className="not-found-links" aria-label="Where to go next">
+          {[...chapters, ["/contact", "Contact"]].map(([url, title]) => (
+            <Go key={url} to={url}>
+              {title} <Arrow direction="right" />
+            </Go>
+          ))}
+        </nav>
       </article>
+      <aside className="right-fold not-found-aside" aria-label="Start with these projects">
+        <Label>Start with</Label>
+        {featured.map((name) => (
+          <section key={name}>
+            <h2><Go to={`/projects/${slug(name)}`}>{name}</Go></h2>
+            <p>{archive.find((item) => item.title === name).text}</p>
+          </section>
+        ))}
+      </aside>
       <Footer to="/projects" title="Browse the projects" />
     </>
   );
@@ -916,59 +945,6 @@ function Shell() {
       return leaf;
     });
   }
-  function makeMobilePage() {
-    const page = sheet.current?.querySelector(".dossier-body");
-    if (!page) return null;
-    const rect = page.getBoundingClientRect();
-    const visibleHeight = Math.min(rect.height, window.innerHeight - rect.top);
-    if (visibleHeight <= 0 || rect.top < 0) return null;
-    const wrapper = document.createElement("div");
-    wrapper.className = "mobile-page-turn";
-    wrapper.inert = true;
-    wrapper.setAttribute("aria-hidden", "true");
-    Object.assign(wrapper.style, {
-      left: `${rect.left}px`,
-      top: `${rect.top}px`,
-      width: `${rect.width}px`,
-      height: `${visibleHeight}px`,
-    });
-    const bandCount = 7;
-    const bandHeight = visibleHeight / bandCount;
-    const bands = Array.from({ length: bandCount }, (_, index) => {
-      const top = index * bandHeight;
-      const frame = document.createElement("div");
-      frame.className = "mobile-page-band-frame";
-      Object.assign(frame.style, {
-        top: `${Math.max(0, top - 1)}px`,
-        height: `${bandHeight + 2}px`,
-      });
-      const leaf = document.createElement("div");
-      leaf.className = "mobile-page-leaf";
-      const front = document.createElement("div");
-      front.className = "mobile-page-front";
-      const copy = page.cloneNode(true);
-      copy.querySelector(".dossier-edge")?.remove();
-      copy.removeAttribute("id");
-      copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
-      Object.assign(copy.style, {
-        position: "absolute",
-        left: "0",
-        top: `${-top}px`,
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
-        margin: "0",
-      });
-      front.append(copy);
-      const back = document.createElement("div");
-      back.className = "mobile-page-back";
-      leaf.append(front, back);
-      frame.append(leaf);
-      wrapper.append(frame);
-      return { leaf, index };
-    });
-    overlay.current.append(wrapper);
-    return { wrapper, bands, rect };
-  }
   function travel(to, pointer, trigger) {
     if (to === location.pathname + location.search + location.hash) {
       const disclosure = trigger?.closest("details.mobile-explore");
@@ -980,46 +956,14 @@ function Shell() {
     }
     positions.current.set(entryKey, window.scrollY);
     clearMotion();
-    const source = trigger?.querySelector("img[data-project-image]");
+    const animate = pointer && !reduced() && desktopLayout() &&
+      to.split(/[?#]/)[0] !== location.pathname;
+    const source = animate ? trigger?.querySelector("img[data-project-image]") : null;
     const sourceRect = source?.getBoundingClientRect();
     const clone = source?.cloneNode(true);
-    const animate = pointer && !reduced();
-    const changesPage = to.split(/[?#]/)[0] !== location.pathname;
-    const mobilePage = animate && changesPage && !desktopLayout() ? makeMobilePage() : null;
-    const outgoing = animate && !source && desktopLayout() ? makeLeaves() : [];
+    const outgoing = animate && !source ? makeLeaves() : [];
     flushSync(() => navigate(to));
-    if (mobilePage) {
-      const finalX = mobilePage.rect.width * 0.16;
-      const finalY = mobilePage.rect.height * -0.16;
-      const turns = mobilePage.bands.map(({ leaf, index }) => {
-        const fromBottom = mobilePage.bands.length - 1 - index;
-        const turn = leaf.animate(
-          [
-            { transform: "translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg)" },
-            {
-              offset: 0.22,
-              transform: `translate3d(${finalX * 0.08}px, ${finalY * 0.05}px, 10px) rotateX(8deg) rotateZ(0.2deg)`,
-            },
-            {
-              offset: 0.56,
-              transform: `translate3d(${finalX * 0.48}px, ${finalY * 0.46}px, 22px) rotateX(48deg) rotateZ(1.2deg)`,
-            },
-            {
-              transform: `translate3d(${finalX}px, ${finalY}px, 0) rotateX(104deg) rotateZ(3deg)`,
-            },
-          ],
-          {
-            duration: 520,
-            delay: fromBottom * 18,
-            fill: "both",
-            easing: "cubic-bezier(.77,0,.175,1)",
-          },
-        );
-        active.current.push(turn);
-        return turn.finished;
-      });
-      Promise.allSettled(turns).then(() => mobilePage.wrapper.remove());
-    } else if (animate && clone) {
+    if (clone) {
       const target = sheet.current.querySelector(
         `img[data-project-image="${source.dataset.projectImage}"]`,
       );
@@ -1044,7 +988,7 @@ function Shell() {
             },
             { transform: "none" },
           ],
-          { duration: 280, easing: ease },
+          { duration: 440, easing: ease },
         );
         active.current.push(a);
         a.finished.then(() => clone.remove()).catch(() => {});
@@ -1056,7 +1000,7 @@ function Shell() {
             { transform: "rotateY(0deg)" },
             { transform: `rotateY(${i ? 95 : -95}deg)` },
           ],
-          { duration: 280, easing: ease },
+          { duration: 560, delay: i * 50, fill: "backwards", easing: ease },
         );
         active.current.push(a);
         a.finished.then(() => leaf.remove()).catch(() => {});
@@ -1202,8 +1146,6 @@ function Shell() {
         <div className="dossier-layout">
           <DossierTabs />
           <div className="dossier-body">
-            <img className="dossier-edge" src="/materials/dossier-top.webp" alt="" aria-hidden="true" width="2172" height="385" onError={(event) => { event.currentTarget.hidden = true; }} />
-            <DossierLocation />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<Navigate to="/" replace />} />

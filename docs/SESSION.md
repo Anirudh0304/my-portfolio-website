@@ -1,5 +1,15 @@
 # Session handoff — 2026-11-08
 
+## First-name presentation — 2026-12-02
+
+The site now uses Anirudh in the header, homepage, page titles, structured data and social previews. The portrait has been removed from the homepage and its preload has been dropped. The introduction spans one column. Verified the updated production preview at 320, 390 and 1440 CSS pixels, including the name, header spacing and absence of a portrait request. Build, prerender and lint passed. Review at http://127.0.0.1:4491/.
+
+## Responsive editorial redesign — 2026-12-02
+
+Mobile now uses a single warm reading sheet on a light blue-grey desk, with visible horizontal chapter links, a smaller portrait, and no stacked folder or route curl. The desktop spread keeps its folded silhouette and brings Tender Amendment Review into a central selected-work feature. Project previews use crops of the existing screenshots. Tender has a brief problem, decision and validation summary drawn from the existing case study, and its mobile section links wrap. The archive remains grouped, including the current independent tools and earlier builds.
+
+Changed `src/atlas/Atlas.jsx`, `src/atlas/editorial.css`, `src/atlas/content.js`, and `index.html` on top of existing local changes. Vite build and 17 route prerender completed in a temporary directory. Chromium checked seven routes at 320, 390, 768, 961, 1280 and 1440 CSS pixels. Axe returned no violations on five main views at 390 and 1440. Tested mobile chapter navigation, role selection, section focus, screenshot dialog and Back. Physical devices remain unverified. Review the local production preview at http://127.0.0.1:4491/ before release.
+
 ## Desktop hierarchy pass — 2026-11-19
 
 Following the user's strict desktop review and request to start fixes, retained the approved folded-paper composition and existing factual content. The homepage now puts the current role beside the name, names the primary experience action directly, and relies on the masthead résumé link on desktop. Experience reduces the page-title and secondary-history emphasis, spaces the work themes, and labels role links by destination. Projects identifies the featured entries as earlier technical builds and provides the existing study subtitles beside their in-development status on desktop. The internal Contact arrow now points forward instead of suggesting an external destination. Mobile retains its dossier layout; shared role-link and archive wording is clearer.
