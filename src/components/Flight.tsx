@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
@@ -63,6 +63,13 @@ export default function Flight() {
   const planeRef = useRef<HTMLDivElement>(null);
   const bankRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
+
+  // Restore the gate's classes before paint, in case a client re-render of <html> dropped them.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("js");
+    if ((window as { __kaIntro?: number }).__kaIntro) root.classList.add("intro");
+  }, []);
 
   useEffect(() => {
     const plane = planeRef.current!;

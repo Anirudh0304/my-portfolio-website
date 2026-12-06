@@ -24,7 +24,9 @@ const mono = IBM_Plex_Mono({
 
 // Runs before paint. Marks JS, and holds the hero blank for the intro when it will play: once per
 // session, from the top of the page, never with reduced motion. A timer releases it if JS fails.
-const INTRO_GATE = `(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('ka-intro')||location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},4000)}catch(e){}})()`;
+// The decision is also kept on window, because a failed hydration (a host injecting markup into
+// <head>, say) re-renders <html> and wipes these classes; Flight puts them back.
+const INTRO_GATE = `(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('ka-intro')||location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('intro');window.__kaIntro=1;setTimeout(function(){window.__kaIntro=0;d.classList.remove('intro')},4000)}catch(e){}})()`;
 
 export const metadata: Metadata = {
   title: "Konduri Anirudh, AI Product Manager",
