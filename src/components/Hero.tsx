@@ -82,16 +82,7 @@ export default function Hero() {
             {hero.role}
           </p>
 
-          <ul className="mt-4 border-t border-navy/28 md:w-[640px]" aria-label="Highlights">
-            {hero.proof.map((p) => (
-              <li key={p.label} className="grid gap-1 border-b border-navy/28 py-2 md:grid-cols-[150px_1fr] md:gap-4">
-                <span className="font-mono text-[12px] leading-[1.6] font-medium tracking-[0.02em] uppercase">{p.label}</span>
-                <span className="text-[14px] leading-[1.45] md:text-[15px]">{p.text}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="pointer-events-auto mt-6 flex">
+          <div className="pointer-events-auto mt-8 flex">
             <a
               href="#work"
               className="flex min-h-12 w-full items-center justify-center bg-navy px-[22px] text-[16px] font-medium text-white transition-colors duration-[160ms] hover:bg-[#1B3A5C] md:inline-flex md:w-auto md:py-4"

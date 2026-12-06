@@ -14,11 +14,6 @@ export const hero = {
   last: "Anirudh",
   headline: "AI Product Manager building agents that run ad campaigns and handle voice calls.",
   role: "Associate Product Manager at Revspot.ai, Bengaluru.",
-  proof: [
-    { label: "Agent skills", text: "Designed the skills an AI growth agent uses, and wrote evals for each one." },
-    { label: "Voice calls", text: "Defined quality checks for voice-bot and human sales calls." },
-    { label: "Google Ads", text: "Introduced Google Ads to the product, with UAT before each release." },
-  ],
 };
 
 export type Project = {
