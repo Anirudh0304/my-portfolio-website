@@ -81,9 +81,13 @@ p {
   color: var(--blue);
 }
 :focus-visible {
-  outline: 2px solid var(--marigold);
+  outline: 2px solid var(--navy);
   outline-offset: 3px;
   border-radius: 2px;
+}
+/* Marigold only on the navy viewer, where it reads at 6.56:1. */
+dialog.viewer :focus-visible {
+  outline-color: var(--marigold);
 }
 * {
   scrollbar-width: thin;
@@ -117,21 +121,22 @@ p {
 
 /* Plane on body paper: a crisp navy edge and a stronger shadow so the white map reads. */
 .plane-paper {
-  filter: contrast(1.6) saturate(1.5) brightness(0.78) drop-shadow(0 0 0.6px rgba(14, 42, 71, 0.9))
-    drop-shadow(3px 7px 6px rgba(14, 42, 71, 0.38));
+  filter: contrast(1.5) saturate(1.4) brightness(0.86) drop-shadow(0 0 0.6px rgba(14, 42, 71, 0.9))
+    drop-shadow(3px 7px 6px rgba(14, 42, 71, 0.32));
 }
 .plane-blue {
   filter: drop-shadow(4px 10px 10px rgba(14, 42, 71, 0.28));
 }
 
 /*
-  How I work: the pinned circle needs JS, a wide screen, and motion. Everywhere else
-  (mobile, reduced motion, no JS) the stops are a list along the rail.
+  How I work: the sticky circle beside scrolling stages needs JS, a wide screen (1280px), and
+  motion. Everywhere else the stops are a list along the rail. The static circle beside the list
+  shows only where nothing moves (reduced motion, no JS).
 */
 .loop-stage {
   display: none;
 }
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
   .js .loop-stage {
     display: block;
   }
@@ -139,23 +144,61 @@ p {
     display: none;
   }
 }
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  /* Stops the plane hasn't reached turn muted rather than faded, so their text keeps 4.5:1. */
-  .js .loop-dim,
-  .js .loop-dim * {
-    color: var(--muted);
-    text-decoration-color: var(--muted);
+.loop-static,
+.loop-dot {
+  display: none;
+}
+@media (min-width: 768px) {
+  .loop-static {
+    display: block;
+  }
+  .loop-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
+@media (max-width: 767px) {
+  .loop-dot {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .loop-static {
+    display: none;
+  }
+  .js .loop-grid {
+    display: block;
+  }
+  .js .loop-dot {
+    display: block;
   }
 }
 
-/* Intro: the first paint is blank paper; the flight engine takes over from here. */
+/* Intro: the words are readable from the first frame; only the art starts as blank paper,
+   so the flight engine can draw the path in. */
 .intro [data-intro-paper] {
   opacity: 1;
 }
-.intro [data-intro-item],
-.intro [data-intro-late],
-.intro header {
-  opacity: 0;
+/* One short rise on the headline and role line. It starts at 0.6 opacity, so the text is
+   readable in the very first frame. */
+@keyframes rise {
+  from {
+    opacity: 0.6;
+    transform: translateY(8px);
+  }
+}
+.js [data-rise] {
+  animation: rise 240ms ease-out both;
+}
+/* Work: the hovered row's preview grows out of its thumbnail slot. */
+@keyframes preview-in {
+  from {
+    opacity: 0;
+  }
+}
+.work-preview {
+  animation: preview-in 160ms ease-out both;
 }
 
 /* Project viewer */
@@ -178,13 +221,23 @@ dialog.viewer::backdrop {
 }
 dialog.case-dialog {
   margin: auto;
-  width: min(40rem, 92vw);
+  width: min(820px, 92vw);
   max-height: 86dvh;
   padding: 0;
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--navy);
   box-shadow: 0 24px 60px -20px rgba(14, 42, 71, 0.45);
+}
+@media (max-width: 767px) {
+  dialog.case-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+  }
 }
 dialog.case-dialog::backdrop {
   background: rgba(14, 42, 71, 0.55);

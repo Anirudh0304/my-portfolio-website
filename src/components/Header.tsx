@@ -7,6 +7,12 @@ const NAV = [
   { id: "journey", label: "Journey" },
   { id: "contact", label: "Contact" },
 ];
+const MENU = [
+  { id: "work", label: "Work" },
+  { id: "loop", label: "How I work" },
+  { id: "journey", label: "Journey" },
+  { id: "contact", label: "Contact" },
+];
 
 /** Which nav item each section belongs to. */
 const OWNER: Record<string, string> = {
@@ -22,6 +28,9 @@ export default function Header() {
   const [tone, setTone] = useState<"blue" | "paper">("blue");
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
 
   // Current section and header tone, from a line just under the header. Cheap rect reads on scroll.
   useEffect(() => {
@@ -76,22 +85,50 @@ export default function Header() {
     };
   }, []);
 
+  // Mobile menu: a full-height sheet. Focus stays inside the header while it is open, Esc closes
+  // it, the page underneath does not scroll, and focus goes back to the Menu button.
   useEffect(() => {
-    if (!menu) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
-    window.addEventListener("keydown", onKey);
+    const lenis = (window as unknown as { __lenis?: { stop(): void; start(): void } }).__lenis;
+    if (!menu) {
+      if (wasOpen.current) {
+        wasOpen.current = false;
+        document.documentElement.style.overflow = "";
+        lenis?.start();
+        menuBtn.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    wasOpen.current = true;
+    document.documentElement.style.overflow = "hidden";
+    lenis?.stop();
     menuRef.current?.querySelector("a")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setMenu(false);
+      if (e.key !== "Tab" || !headerRef.current) return;
+      const f = [...headerRef.current.querySelectorAll<HTMLElement>("a[href], button")].filter((el) => el.offsetParent);
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menu]);
 
   return (
     <header
+      ref={headerRef}
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-[180ms] ${
-        tone === "blue" ? "bg-transparent" : "bg-paper"
+        tone === "blue" && !menu ? "bg-transparent" : "bg-paper"
       }`}
     >
-      <div className="flex h-14 items-center justify-between px-[var(--edge)] md:h-20">
-        <a href="#top" className="text-[15px] font-medium md:text-[15px]">
+      <div className="relative z-[60] flex h-14 items-center justify-between px-[var(--edge)] md:h-20">
+        <a href="#top" className="-ml-3 inline-flex min-h-11 min-w-11 items-center px-3 text-[15px] font-medium md:ml-0 md:px-0">
           <span className="md:hidden">KA</span>
           <span className="hidden md:inline">Konduri Anirudh</span>
         </a>
@@ -110,6 +147,7 @@ export default function Header() {
           ))}
         </nav>
         <button
+          ref={menuBtn}
           type="button"
           className="-mr-3 min-h-11 px-3 text-[17px] md:hidden"
           aria-expanded={menu}
@@ -119,19 +157,24 @@ export default function Header() {
           {menu ? "Close" : "Menu"}
         </button>
       </div>
-      {menu && (
-        <div id="mobile-menu" ref={menuRef} className="border-t border-line bg-paper px-[var(--edge)] pb-6 md:hidden">
-          <ul className="display text-[44px]">
-            {NAV.map((n) => (
-              <li key={n.id}>
-                <a href={`#${n.id}`} onClick={() => setMenu(false)} className="flex min-h-14 items-center">
-                  {n.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div
+        id="mobile-menu"
+        ref={menuRef}
+        inert={!menu}
+        className={`fixed inset-0 z-50 bg-paper px-[var(--edge)] pt-[72px] transition-[translate,visibility] duration-[220ms] ease-out md:hidden ${
+          menu ? "visible translate-y-0" : "invisible -translate-y-full"
+        }`}
+      >
+        <ul className="display text-[40px] leading-none">
+          {MENU.map((n) => (
+            <li key={n.id}>
+              <a href={`#${n.id}`} onClick={() => setMenu(false)} className="flex min-h-12 items-center">
+                {n.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </header>
   );
 }

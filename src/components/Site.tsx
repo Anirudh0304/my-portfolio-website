@@ -5,6 +5,7 @@ import HowIWork from "./HowIWork";
 import Journey from "./Journey";
 import { Beyond, Contact } from "./Closing";
 import Flight from "./Flight";
+import CaseDialog from "./CaseDialog";
 
 export default function Site() {
   return (
@@ -25,6 +26,7 @@ export default function Site() {
         <Contact />
       </main>
       <Flight />
+      <CaseDialog />
     </>
   );
 }

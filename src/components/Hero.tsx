@@ -12,24 +12,32 @@ export default function Hero() {
   } = getImageProps({ ...common, src: "/plane/plane_mobile.jpg", width: 720, height: 1280, quality: 72 });
 
   return (
-    // The pinned hero lies over Work once it has receded, so it never takes the pointer itself.
+    // The pinned hero lies over Work once it has receded, so only its links take the pointer.
     <section
       id="top"
       data-hero
       data-section
       data-tone="blue"
-      className="pointer-events-none relative z-10 h-svh"
+      className="pointer-events-none relative z-10 md:h-svh"
       aria-label="Introduction"
     >
-      <div data-hero-field className="absolute inset-0 overflow-hidden bg-blue" style={{ clipPath: "inset(0% 0% 0% 0%)" }}>
-        <picture data-hero-art className="absolute inset-0 block origin-top-right">
+      <div
+        data-hero-field
+        className="relative flex min-h-svh flex-col overflow-hidden bg-blue md:absolute md:inset-0 md:block md:min-h-0"
+        style={{ clipPath: "inset(0% 0% 0% 0%)" }}
+      >
+        {/* Desktop: the art fills the field behind the copy. Mobile: it sits below the CTA. */}
+        <picture
+          data-hero-art
+          className="relative order-last block min-h-[260px] flex-1 origin-top-right overflow-hidden md:absolute md:inset-0 md:min-h-0"
+        >
           <source media="(min-width: 768px)" srcSet={desktopSet} sizes="100vw" />
           <source srcSet={mobileSet} sizes="100vw" />
           {/* Decorative: the plane and its path are described by the page itself. */}
           <img
             {...img}
             alt=""
-            className="h-full w-full object-cover [object-position:50%_100%] md:[object-position:72%_50%]"
+            className="absolute inset-0 h-full w-full object-cover [object-position:50%_74%] md:[object-position:30%_50%]"
           />
           {/* As the art shrinks into the corner, its left edge melts into the paper blue. */}
           <span
@@ -37,52 +45,64 @@ export default function Hero() {
             aria-hidden
             className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-blue via-blue/70 to-transparent opacity-0"
           />
-          {/* Blank paper, matched to the print. The intro and the plane's loop draw on it. */}
+          {/* Blank paper, matched to the print. The intro draws the path on it, after the words. */}
           <span data-intro-paper aria-hidden className="absolute inset-0 opacity-0" style={{ background: PHOTO_PAPER }} />
-          <svg data-intro-svg aria-hidden className="absolute inset-0 h-full w-full overflow-visible opacity-0">
+          <svg data-intro-svg aria-hidden className="absolute inset-0 h-full w-full opacity-0">
             {/* Each dashed path is revealed by a solid twin in a mask, so it can draw itself in. */}
             <defs>
-              {["a", "b", "loop"].map((k) => (
+              {["a", "b"].map((k) => (
                 <mask key={k} id={`intro-mask-${k}`} maskUnits="userSpaceOnUse">
                   <path data-intro-mask={k} fill="none" stroke="#fff" />
                 </mask>
               ))}
             </defs>
-            {["a", "b", "loop"].map((k) => (
+            {["a", "b"].map((k) => (
               <path key={k} data-intro-path={k} fill="none" stroke={PHOTO_INK} mask={`url(#intro-mask-${k})`} />
             ))}
           </svg>
+          {/* Mobile: the art's top edge fades into the blue above it. */}
+          <span aria-hidden className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-blue to-transparent md:hidden" />
         </picture>
 
-        <div
-          data-hero-copy
-          className="relative flex h-full flex-col px-[var(--edge)] pt-[92px] md:pt-[max(104px,12vh)]"
-        >
+        <div data-hero-copy className="relative flex flex-col px-[var(--edge)] pt-[80px] md:h-full md:pt-[max(96px,11vh)]">
           <h1
             data-hero-name
-            className="display text-[18vw] leading-[0.86] tracking-[-0.025em] md:text-[clamp(96px,15vw,200px)]"
+            className="display text-[54px] leading-[0.86] tracking-[-0.025em] md:text-[clamp(88px,min(11.5vw,17vh),168px)]"
           >
-            <span data-intro-item className="block">
-              {hero.first}
-            </span>{" "}
-            <span data-intro-item className="block">
-              {hero.last}
-            </span>
+            <span className="block">{hero.first}</span> <span className="block">{hero.last}</span>
           </h1>
           <p
             data-hero-headline
-            data-intro-item
-            className="display mt-8 text-[8vw] leading-[1.06] tracking-[-0.015em] md:mt-[clamp(28px,4vh,48px)] md:max-w-[21ch] md:text-[clamp(36px,4.3vw,62px)]"
+            data-rise
+            className="display mt-5 text-[26px] leading-[1.1] tracking-[-0.015em] md:mt-7 md:max-w-[560px] md:text-[52px] md:leading-[1.04]"
           >
             {hero.headline}
           </p>
-          <p data-intro-item className="mt-4 text-[14px] md:mt-6 md:text-[18px]">
+          <p data-rise className="mt-3 text-[14px] md:text-[18px]">
             {hero.role}
           </p>
 
+          <ul className="mt-4 border-t border-navy/28 md:w-[640px]" aria-label="Highlights">
+            {hero.proof.map((p) => (
+              <li key={p.label} className="grid gap-1 border-b border-navy/28 py-2 md:grid-cols-[150px_1fr] md:gap-4">
+                <span className="font-mono text-[12px] leading-[1.6] font-medium tracking-[0.02em] uppercase">{p.label}</span>
+                <span className="text-[14px] leading-[1.45] md:text-[15px]">{p.text}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="pointer-events-auto mt-6 flex">
+            <a
+              href="#work"
+              className="flex min-h-12 w-full items-center justify-center bg-navy px-[22px] text-[16px] font-medium text-white transition-colors duration-[160ms] hover:bg-[#1B3A5C] md:inline-flex md:w-auto md:py-4"
+            >
+              See selected work ↓
+            </a>
+          </div>
+
           <p
             data-intro-late
-            className="label absolute bottom-6 left-[var(--edge)] md:bottom-10 md:left-auto md:right-[var(--edge)]"
+            className="label absolute right-[var(--edge)] bottom-10 hidden md:block"
           >
             Follow the flight path
           </p>
@@ -104,14 +124,6 @@ export default function Hero() {
             mask="url(#hero-path-mask)"
           />
         </svg>
-
-        {/* Click the plane and it loops once. Placed over the printed plane by the flight engine. */}
-        <button
-          type="button"
-          data-plane-hit
-          aria-label="Loop the paper plane"
-          className="pointer-events-auto absolute top-0 left-0 hidden cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
-        />
       </div>
     </section>
   );

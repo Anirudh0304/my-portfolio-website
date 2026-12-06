@@ -1,26 +1,58 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { Stage } from "@/lib/content";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CASE_EVENT, cases } from "@/lib/content";
 
-/** Problem, approach, and result for one stage's case. Native modal dialog. */
-export default function CaseDialog({ stage, onClose }: { stage: Stage | null; onClose: () => void }) {
+const ROWS = [
+  ["problem", "Problem"],
+  ["role", "My role"],
+  ["decision", "Decision"],
+  ["tradeoff", "Tradeoff"],
+  ["result", "Result"],
+  ["artifact", "Artifact"],
+] as const;
+const num = (n: number) => String(n).padStart(2, "0");
+
+/** One Revspot case: Problem, My role, Decision, Tradeoff, Result, Artifact. Native modal dialog. */
+export default function CaseDialog() {
   const ref = useRef<HTMLDialogElement>(null);
+  const from = useRef<HTMLElement | null>(null);
+  const [index, setIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const { slug, from: el } = (e as CustomEvent<{ slug: string; from: HTMLElement | null }>).detail;
+      const i = cases.findIndex((c) => c.slug === slug);
+      if (i < 0) return;
+      from.current = el ?? (document.activeElement as HTMLElement | null);
+      setIndex(i);
+    };
+    window.addEventListener(CASE_EVENT, onOpen);
+    return () => window.removeEventListener(CASE_EVENT, onOpen);
+  }, []);
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (stage && !d.open) d.showModal();
-    if (!stage && d.open) d.close();
-  }, [stage]);
+    if (index !== null && !d.open) {
+      d.showModal();
+      document.documentElement.style.overflow = "hidden";
+    }
+  }, [index]);
 
-  const rows: [string, string][] = stage?.case
-    ? [
-        ["Problem", stage.case.problem],
-        ["Approach", stage.case.approach],
-        ["Result", stage.case.result],
-      ]
-    : [];
+  const close = useCallback(() => ref.current?.open && ref.current.close(), []);
+  // Esc, the Close button and the backdrop all end here.
+  const onClose = () => {
+    document.documentElement.style.overflow = "";
+    setIndex(null);
+    const el = from.current;
+    from.current = null;
+    requestAnimationFrame(() => el?.focus({ preventScroll: true }));
+  };
+  const go = (step: number) => setIndex((i) => (i === null ? i : (i + step + cases.length) % cases.length));
+
+  const c = index !== null ? cases[index] : null;
+  const next = index !== null ? cases[(index + 1) % cases.length] : null;
 
   return (
     <dialog
@@ -29,22 +61,30 @@ export default function CaseDialog({ stage, onClose }: { stage: Stage | null; on
       aria-labelledby="case-title"
       data-lenis-prevent
       onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => e.target === e.currentTarget && close()}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          go(1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          go(-1);
+        }
+      }}
     >
-      {stage?.case && (
-        <div className="p-6 md:p-8">
+      {c && next && (
+        <div className="px-5 py-6 md:px-9 md:py-[30px]">
           <div className="flex items-start justify-between gap-6">
             <div>
-              <p className="label text-muted">
-                {stage.name} · {stage.sub}
-              </p>
-              <h3 id="case-title" className="display mt-2 text-[34px] leading-[1.05]">
-                {stage.caseTitle}
+              <p className="label text-muted">{c.kicker}</p>
+              <h3 id="case-title" className="display mt-2 text-[32px] leading-[1.05] md:text-[40px]">
+                {c.title}
               </h3>
+              <p className="mt-2 text-[16px] text-muted">{c.subtitle}</p>
             </div>
             <button
               type="button"
-              onClick={onClose}
+              onClick={close}
               aria-label="Close the case"
               className="-mt-1 -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line hover:border-navy"
             >
@@ -53,14 +93,31 @@ export default function CaseDialog({ stage, onClose }: { stage: Stage | null; on
               </svg>
             </button>
           </div>
+          {c.chips.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="About this case">
+              {c.chips.map((chip) => (
+                <li key={chip} className="border border-line px-2.5 py-1 font-mono text-[12px]">
+                  {chip}
+                </li>
+              ))}
+            </ul>
+          )}
           <dl className="mt-6 divide-y divide-line border-y border-line">
-            {rows.map(([k, v]) => (
-              <div key={k} className="grid gap-1 py-4 md:grid-cols-[7rem_1fr] md:gap-6">
-                <dt className="label pt-1 text-muted">{k}</dt>
-                <dd>{v}</dd>
+            {ROWS.filter(([k]) => c.rows[k]).map(([k, label]) => (
+              <div key={k} className="grid gap-1 py-4 md:grid-cols-[150px_1fr] md:gap-0">
+                <dt className="pt-1 font-mono text-[12px] tracking-[0.02em] text-muted uppercase">{label}</dt>
+                <dd className="text-[16px] leading-[1.55]">{c.rows[k]}</dd>
               </div>
             ))}
           </dl>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <p className="label text-muted">
+              {num(index! + 1)} / {num(cases.length)} · ← → to move between cases
+            </p>
+            <button type="button" onClick={() => go(1)} className="ink-link inline-flex min-h-11 items-center text-left text-[16px]">
+              Next case: {next.title} →
+            </button>
+          </div>
         </div>
       )}
     </dialog>

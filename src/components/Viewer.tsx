@@ -213,6 +213,7 @@ export default function Viewer({
                     <h3 className="display mt-3 text-[30px] md:text-[clamp(30px,2.6vw,38px)]">{p.name}</h3>
                     {p.label && <p className="label mt-1 text-muted">{p.label}</p>}
                     <p className="mt-2 max-w-[70ch] text-[16px] md:text-[18px]">{p.line}</p>
+                    {p.note && <p className="mt-2 max-w-[70ch] text-[15px] text-muted">{p.note}</p>}
                     <ul className="mt-3 flex flex-wrap gap-2" aria-label="Built with">
                       {p.chips.map((c) => (
                         <li key={c} className="label border border-line px-2.5 py-1">

@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Lenis from "lenis";
-import { ART, INTRO, LOOP, LOOP_EVENT, PLANE_HEADING, stopAngle } from "@/lib/flight";
+import { ART, INTRO, LOOP, LOOP_EVENT, LOOP_VB, PLANE_HEADING, stopAngle } from "@/lib/flight";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
@@ -30,6 +30,16 @@ function raw(d: string): RawPath {
 }
 function on(r: RawPath, p: number) {
   return MotionPathPlugin.getPositionOnPath(r, clamp(p), true) as { x: number; y: number; angle: number };
+}
+type Pt = { x: number; y: number };
+/** Point and heading (degrees) on a cubic Bezier at t. */
+function cubic(a: Pt, b: Pt, c: Pt, d: Pt, t: number) {
+  const u = 1 - t;
+  const x = u * u * u * a.x + 3 * u * u * t * b.x + 3 * u * t * t * c.x + t * t * t * d.x;
+  const y = u * u * u * a.y + 3 * u * u * t * b.y + 3 * u * t * t * c.y + t * t * t * d.y;
+  const dx = 3 * u * u * (b.x - a.x) + 6 * u * t * (c.x - b.x) + 3 * t * t * (d.x - c.x);
+  const dy = 3 * u * u * (b.y - a.y) + 6 * u * t * (c.y - b.y) + 3 * t * t * (d.y - c.y);
+  return { x, y, angle: (Math.atan2(dy, dx) * 180) / Math.PI };
 }
 const pageY = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
 /** Rewrites every "x y" pair in a path string. */
@@ -113,12 +123,13 @@ export default function Flight() {
         const introSvg = hero.querySelector<SVGSVGElement>("[data-intro-svg]")!;
         const ink = (k: string) => hero.querySelector<SVGPathElement>(`[data-intro-path="${k}"]`)!;
         const inkMask = (k: string) => hero.querySelector<SVGPathElement>(`[data-intro-mask="${k}"]`)!;
-        const hit = hero.querySelector<HTMLButtonElement>("[data-plane-hit]")!;
-        const header = document.querySelector<HTMLElement>("header")!;
-        const stage = document.querySelector<HTMLElement>("[data-loop-stage]");
+        const circleSvg = document.querySelector<SVGSVGElement>("[data-loop-circle]");
+        const loopFlow = document.querySelector<HTMLElement>(".loop-flow");
         const contact = document.getElementById("contact")!;
         const contactPath = contact.querySelector<SVGPathElement>("[data-contact-path]")!;
         const email = contact.querySelector<HTMLElement>("a[href^='mailto:']")!;
+        const copyBtn = contact.querySelector<HTMLElement>("[data-copy-email]");
+        const contactLinks = contact.querySelector<HTMLElement>("[data-contact-links]");
 
         // In-page links glide with Lenis and land exactly on the section's top edge.
         // Viewer links (#work/...) are handled by Work.
@@ -130,7 +141,7 @@ export default function Flight() {
           if (!el) return;
           e.preventDefault();
           const y = id === "top" ? 0 : Math.ceil(pageY(el));
-          lenis.scrollTo(y, { lock: true });
+          lenis.scrollTo(y, { lock: true, force: true });
           history.replaceState(null, "", `#${id}`);
           window.dispatchEvent(new CustomEvent("nav:go", { detail: id }));
         };
@@ -196,15 +207,23 @@ export default function Flight() {
             .to(name, { opacity: 0, ease: "none", duration: 0.3 }, 0.15);
         }
 
-        // How I work is pinned for about 250vh on desktop.
-        const loopST =
-          desktop && stage
-            ? ScrollTrigger.create({ trigger: stage, start: "top top", end: "+=250%", pin: true })
-            : null;
+        // How I work (wide screens): the page never stops scrolling. Each stage block sets the active
+        // stop as it crosses the middle of the screen.
+        const blockEls = gsap.utils.toArray<HTMLElement>("[data-loop-block]");
+        if (desktop) {
+          blockEls.forEach((el, i) =>
+            ScrollTrigger.create({
+              trigger: el,
+              start: "top 55%",
+              end: "bottom 45%",
+              onToggle: (self) => self.isActive && window.dispatchEvent(new CustomEvent(LOOP_EVENT, { detail: i })),
+            }),
+          );
+        }
 
         // ---------- Geometry, measured on every refresh ----------
         const BASE = 160; // the plane element's box, in px
-        const size = desktop ? 100 / BASE : 36 / BASE; // on the rail: about 140px tip to tail, 48px on mobile
+        const size = desktop ? 120 / BASE : 36 / BASE; // on the rail: a 96px plane on desktop, 48px on mobile
         const circle = desktop ? 92 / BASE : size;
         const spec = desktop ? INTRO.desktop : INTRO.mobile;
         let R = 0; // the rail
@@ -212,9 +231,10 @@ export default function Flight() {
         let G = 0;
         let heroRaw: RawPath;
         let heroStart = { x: 0, y: 0, scale: 1 };
+        // Art pixels to screen (page top) and to the picture's own box (where the ink is drawn).
         let toArt = (x: number, y: number): [number, number] => [x, y];
-        let artK = 1;
-        const loop = { L0: 0, L1: 0, s: 1, ox: 0, oy: 0, stubB: 0, exitY: 0, pieces: [] as RawPath[] };
+        let toLocal = (x: number, y: number): [number, number] => [x, y];
+        let blockMid: number[] = []; // page y of each stage block's middle, when the circle shows
         let journeyStops: number[] = [];
         let journeyEls: HTMLElement[] = [];
         let listStops: number[] = [];
@@ -228,12 +248,15 @@ export default function Flight() {
           G = 0.36 * vh;
 
           // Hero: map the printed art (cover box) onto the screen. The cut-out sits over its plane.
-          const fw = field.offsetWidth || vw;
-          const fh = field.offsetHeight || vh;
-          artK = Math.max(fw / spec.w, fh / spec.h);
+          const fw = art.offsetWidth || vw;
+          const fh = art.offsetHeight || vh;
+          const artK = Math.max(fw / spec.w, fh / spec.h);
           const ax = (fw - spec.w * artK) * spec.posX;
           const ay = (fh - spec.h * artK) * spec.posY;
-          toArt = (x, y) => [ax + x * artK, ay + y * artK];
+          const ox = art.offsetLeft;
+          const oy = art.offsetTop;
+          toLocal = (x, y) => [ax + x * artK, ay + y * artK];
+          toArt = (x, y) => [ox + ax + x * artK, oy + ay + y * artK];
           const [px, py] = toArt(spec.plane.cx, spec.plane.cy);
           heroStart = { x: px, y: py, scale: (spec.plane.w * artK) / BASE };
           heroRaw = raw(
@@ -244,48 +267,19 @@ export default function Flight() {
           // The intro's ink, traced from the print, in screen pixels.
           const stroke = 5.5 * artK;
           for (const k of ["a", "b"] as const) {
-            const d = mapPath(spec[k], toArt);
+            const d = mapPath(spec[k], toLocal);
             ink(k).setAttribute("d", d);
             inkMask(k).setAttribute("d", d);
           }
-          for (const k of ["a", "b", "loop"]) {
+          for (const k of ["a", "b"]) {
             ink(k).setAttribute("stroke-width", String(stroke));
             ink(k).setAttribute("stroke-dasharray", `${14 * artK} ${10 * artK}`);
             inkMask(k).setAttribute("stroke-width", String(stroke * 3));
           }
-          // The click target covers the printed plane's body.
-          const hs = spec.plane.w * artK * 0.6;
-          Object.assign(hit.style, { display: "block", width: `${hs}px`, height: `${hs}px`, transform: `translate(${px - hs / 2}px, ${py - hs / 2}px)` });
 
-          // How I work: map the artboard onto the pinned viewport.
-          if (loopST && stage) {
-            const s = Math.min(vw / LOOP.W, vh / LOOP.H);
-            const ox = (vw - LOOP.W * s) / 2;
-            const oy = (vh - LOOP.H * s) / 2;
-            stage.style.setProperty("--s", String(s));
-            stage.style.setProperty("--oy", `${oy}px`);
-            const m = (x: number, y: number) => [ox + x * s, oy + y * s] as const;
-            const [cx, cy] = m(LOOP.cx, LOOP.cy);
-            const rr = LOOP.r * s;
-            const P = (deg: number) => [cx + rr * Math.cos(rad(deg)), cy + rr * Math.sin(rad(deg))] as const;
-            const stubB = oy + LOOP.stubTop * s;
-            const exitY = oy + LOOP.stubBottom * s;
-            const pieces: RawPath[] = [];
-            const [dx, dy] = P(stopAngle(0));
-            pieces.push(raw(`M ${X} ${stubB} C ${X} ${stubB + 70 * s} ${dx - 170 * s} ${dy} ${dx} ${dy}`));
-            for (let i = 0; i < 4; i++) {
-              const [x1, y1] = P(stopAngle(i));
-              const [x2, y2] = P(stopAngle(i + 1));
-              pieces.push(raw(`M ${x1} ${y1} A ${rr} ${rr} 0 0 1 ${x2} ${y2}`));
-            }
-            const [shx, shy] = P(stopAngle(4));
-            pieces.push(
-              raw(
-                `M ${shx} ${shy} C ${shx + 30 * s} ${shy - 95 * s} ${X + 10 * s} ${shy - 120 * s} ${X} ${shy - 10 * s} L ${X} ${exitY}`,
-              ),
-            );
-            Object.assign(loop, { L0: loopST.start, L1: loopST.end, s, ox, oy, stubB, exitY, pieces });
-          }
+          // How I work: the sticky circle shows only on wide screens.
+          const circleOn = !!circleSvg && circleSvg.getBoundingClientRect().width > 0;
+          blockMid = circleOn ? blockEls.map((el) => pageY(el) + el.offsetHeight / 2) : [];
 
           // Journey stops (dot centres, page coordinates). On mobile the rail hugs the edge, so the
           // plane parks just above each dot instead of beside it.
@@ -295,42 +289,68 @@ export default function Flight() {
             const r = li.querySelector("[data-jdot]")!.getBoundingClientRect();
             return r.top + window.scrollY + r.height / 2 - lift;
           });
-          listStops = desktop
-            ? []
-            : gsap.utils.toArray<HTMLElement>(".loop-flow [data-stop]").map((li) => pageY(li) + 17 - lift);
+          listStops =
+            loopFlow && getComputedStyle(loopFlow).display !== "none"
+              ? gsap.utils.toArray<HTMLElement>(".loop-flow [data-stop]").map((li) => pageY(li) + 17 - lift)
+              : [];
 
-          // Contact: the path leaves the rail, rings the email, and runs in to land beside it.
+          // Contact. Desktop: the path leaves the rail, rings the email and its Copy button at least
+          // 16px clear of both (measured live), and lands to their right. Mobile: a short flourish
+          // under the links.
           const cRect = contact.getBoundingClientRect();
-          const eRect = email.getBoundingClientRect();
           const w = cRect.width;
-          const et = eRect.top - cRect.top;
-          const eb = eRect.bottom - cRect.top;
-          const el = eRect.left - cRect.left;
-          const er = eRect.right - cRect.left;
-          const cY = et - (desktop ? 40 : 28);
-          const xl = desktop ? Math.max(R + 40, el - 45) : R + 6;
-          const xr = desktop ? Math.min(w - 200, er + 0.36 * w) : w - 14;
-          const yt = cY - (desktop ? 5 : 4);
-          const yb = eb + (desktop ? 167 : 80);
-          const cx = (xl + xr) / 2;
-          const rx = (xr - xl) / 2;
-          const yc = (yt + yb) / 2;
-          const ry = (yb - yt) / 2;
-          const xland = xr - (desktop ? 140 : 60);
-          const yland = eb - (desktop ? 13 : 10);
-          const turn = desktop ? 60 : 28;
-          const local = [
-            `M ${R} 0 L ${R} ${cY - 30} Q ${R} ${cY + 15} ${R + turn} ${cY + 17}`,
-            `C ${R + (desktop ? 200 : 90)} ${cY + 19} ${cx - 0.45 * rx} ${yt} ${cx} ${yt}`,
-            `C ${cx + 0.55 * rx} ${yt} ${xr} ${yc - 0.55 * ry} ${xr} ${yc}`,
-            `C ${xr} ${yc + 0.55 * ry} ${cx + 0.55 * rx} ${yb} ${cx} ${yb}`,
-            `C ${cx - 0.55 * rx} ${yb} ${xl} ${yc + 0.55 * ry} ${xl} ${yc}`,
-            // Desktop: back in over the email to where the plane lands. Mobile has no landing,
-            // so the ring closes just short of the email.
-            desktop
-              ? `C ${xl} ${yc - 0.4 * ry} ${el - 25} ${et + 32} ${el + 12} ${et + 20} C ${el + 0.25 * w} ${et - 28} ${xland - 0.18 * w} ${et - 12} ${xland} ${yland}`
-              : `C ${xl} ${yc - 0.45 * ry} ${xl + 20} ${et + 6} ${el + 40} ${et - 8}`,
-          ].join(" ");
+          let local: string;
+          if (desktop) {
+            const boxes = [email, copyBtn].filter(Boolean).map((el) => el!.getBoundingClientRect());
+            const ul = Math.min(...boxes.map((b) => b.left)) - cRect.left;
+            const ur = Math.max(...boxes.map((b) => b.right)) - cRect.left;
+            const ut = Math.min(...boxes.map((b) => b.top)) - cRect.top;
+            const ub = Math.max(...boxes.map((b) => b.bottom)) - cRect.top;
+            const m = 16;
+            const A = (ur - ul) / 2 + m; // half-size of the box the ring must clear
+            const B = (ub - ut) / 2 + m;
+            const cx = (ul + ur) / 2;
+            const yc = (ut + ub) / 2;
+            // As wide as the space allows (clear of the rail on the left, room to land on the right);
+            // then tall enough that the cleared box's corners sit inside the ellipse.
+            let rx = Math.min(cx - R - 28, w - cx - 230);
+            let ry: number;
+            if (rx > A * 1.08) ry = Math.max(B + 26, B / Math.sqrt(1 - (A / rx) ** 2));
+            else {
+              rx = A * Math.SQRT2;
+              ry = B * Math.SQRT2;
+            }
+            const k = 0.5523; // quarter-ellipse handle
+            const qx = rx * k;
+            const qy = ry * k;
+            const xl = cx - rx;
+            // One full lap, then a wider half-lap underneath that carries the plane out to the right,
+            // so no stretch of the path runs over another.
+            const BY = yc + ry + 34;
+            const XR = cx + rx + 30;
+            const xland = XR + 96;
+            const yland = yc - ry * 0.55;
+            local = [
+              `M ${R} 0 L ${R} ${yc - 70} C ${R} ${yc - 24} ${xl} ${yc - 44} ${xl} ${yc}`,
+              `C ${xl} ${yc + qy} ${cx - qx} ${yc + ry} ${cx} ${yc + ry}`,
+              `C ${cx + qx} ${yc + ry} ${cx + rx} ${yc + qy} ${cx + rx} ${yc}`,
+              `C ${cx + rx} ${yc - qy} ${cx + qx} ${yc - ry} ${cx} ${yc - ry}`,
+              `C ${cx - qx} ${yc - ry} ${xl} ${yc - qy} ${xl} ${yc}`,
+              `C ${xl} ${yc + (BY - yc) * k} ${cx - qx * 1.1} ${BY} ${cx} ${BY}`,
+              `C ${cx + qx * 1.1} ${BY} ${XR} ${yc + (BY - yc) * k} ${XR} ${yc}`,
+              `C ${XR} ${yc - ry * 0.45} ${xland - 60} ${yland} ${xland} ${yland}`,
+            ].join(" ");
+          } else {
+            const lb = (contactLinks ?? email).getBoundingClientRect().bottom - cRect.top;
+            const y0 = lb + 16;
+            local = [
+              `M ${R} 0 L ${R} ${y0}`,
+              `C ${R} ${y0 + 26} ${R + 22} ${y0 + 40} ${R + 52} ${y0 + 40}`,
+              `C ${R + 84} ${y0 + 40} ${R + 92} ${y0 + 6} ${R + 66} ${y0 + 2}`,
+              `C ${R + 40} ${y0 - 2} ${R + 38} ${y0 + 30} ${R + 76} ${y0 + 32}`,
+              `L ${R + 190} ${y0 + 32}`,
+            ].join(" ");
+          }
           contactPath.setAttribute("d", local);
           const top = cRect.top + window.scrollY;
           const Smax = ScrollTrigger.maxScroll(window);
@@ -346,6 +366,7 @@ export default function Flight() {
 
         // ---------- The plane's pose for a scroll position ----------
         let lastStop = -1;
+        const stages = blockEls.length || 5;
         let lastJourney = -1;
         const poseAt = (scroll: number): Pose => {
           const p: Pose = { x: X, y: G, angle: 90, scale: size, paper: 1, alpha: 1 };
@@ -367,33 +388,48 @@ export default function Flight() {
             p.alpha = smooth(vh * 0.55, vh * 0.85, scroll);
           }
 
-          // How I work (desktop): ride the stub, fly the circle, rejoin the rail.
-          if (loopST) {
-            if (scroll < loop.L0) {
-              p.y = Math.min(G, loop.L0 - scroll + loop.stubB);
-              if (lastStop !== 0) {
-                lastStop = 0;
-                window.dispatchEvent(new CustomEvent(LOOP_EVENT, { detail: 0 }));
+          // How I work (wide screens): hop onto the sticky circle, ride it as the stages scroll past,
+          // and hop back to the rail. Stage n's middle at the middle of the screen puts the plane on
+          // stop n. The circle's live position is read each frame, since it is sticky.
+          if (blockMid.length && circleSvg) {
+            const mid = scroll + vh / 2;
+            const first = blockMid[0];
+            const lastMid = blockMid[blockMid.length - 1];
+            const inSpan = vh * 0.7;
+            const outSpan = vh * 0.6;
+            if (mid > first - inSpan && mid < lastMid + outSpan) {
+              const r = circleSvg.getBoundingClientRect();
+              const k = r.width / LOOP_VB.w;
+              const cx = r.left + (LOOP.cx - LOOP_VB.x) * k;
+              const cy = r.top + (LOOP.cy - LOOP_VB.y) * k;
+              const rr = LOOP.r * k;
+              const at = (deg: number) => ({ x: cx + rr * Math.cos(rad(deg)), y: cy + rr * Math.sin(rad(deg)) });
+              const rail = { x: X, y: G };
+              let pt: { x: number; y: number; angle: number };
+              if (mid < first) {
+                const t = smooth(0, 1, (mid - (first - inSpan)) / inSpan);
+                const d = at(stopAngle(0));
+                pt = cubic(rail, { x: X, y: G + 0.3 * (d.y - G) }, { x: d.x - 170 * k, y: d.y }, d, t);
+                p.scale = lerp(size, circle, t);
+              } else if (mid <= lastMid) {
+                let i = 0;
+                while (i < blockMid.length - 2 && mid > blockMid[i + 1]) i++;
+                const f = i + clamp((mid - blockMid[i]) / (blockMid[i + 1] - blockMid[i]));
+                const deg = stopAngle(0) + 72 * f;
+                pt = { ...at(deg), angle: deg + 90 };
+                p.scale = circle;
+              } else {
+                const t = smooth(0, 1, (mid - lastMid) / outSpan);
+                const deg = stopAngle(stages - 1);
+                const sp = at(deg);
+                const h = rad(deg + 90);
+                pt = cubic(sp, { x: sp.x + Math.cos(h) * 130 * k, y: sp.y + Math.sin(h) * 130 * k }, { x: X, y: G - 170 }, rail, t);
+                p.scale = lerp(circle, size, t);
               }
-            } else if (scroll <= loop.L1) {
-              const t = (scroll - loop.L0) / (loop.L1 - loop.L0);
-              const bounds = [0, 0.1, 0.275, 0.45, 0.625, 0.8, 1];
-              let i = 0;
-              while (i < 5 && t > bounds[i + 1]) i++;
-              const pt = on(loop.pieces[i], (t - bounds[i]) / (bounds[i + 1] - bounds[i]));
               p.x = pt.x;
               p.y = pt.y;
               p.angle = pt.angle;
-              p.scale = t < 0.85 ? lerp(size, circle, smooth(0, 0.1, t)) : lerp(circle, size, smooth(0.85, 1, t));
-              // Piece 0 flies to Discover; piece n (1 to 4) leaves stop n - 1; piece 5 leaves Ship.
-              const stop = Math.max(0, i - 1);
-              if (stop !== lastStop) {
-                lastStop = stop;
-                window.dispatchEvent(new CustomEvent(LOOP_EVENT, { detail: stop }));
-              }
               return p;
-            } else {
-              p.y = Math.max(G, loop.exitY - (scroll - loop.L1));
             }
           }
 
@@ -448,10 +484,9 @@ export default function Flight() {
           setP(p.paper);
         };
 
-        // While the intro or the click loop is flying, they own the plane.
+        // While the intro is flying, it owns the plane.
         let owned = false;
         const render = () => {
-          hit.style.pointerEvents = window.scrollY < 24 && !owned ? "auto" : "none";
           if (!owned) apply(poseAt(window.scrollY));
         };
 
@@ -485,11 +520,8 @@ export default function Flight() {
           return { x: pt.x, y: pt.y, angle: turnTo(pt.angle, PLANE_HEADING, smooth(0.82, 1, q)), scale, paper: 0, alpha };
         };
 
-        // ---------- Intro: the path draws in, the plane lands, the words rise ----------
+        // ---------- Intro: the words are already there; the path draws in and the plane lands ----------
         let intro: gsap.core.Timeline | null = null;
-        let skippedAt = 0;
-        const items = hero.querySelectorAll<HTMLElement>("[data-intro-item]");
-        const late = [...hero.querySelectorAll<HTMLElement>("[data-intro-late]"), header];
         const stopSkips = () => {
           window.removeEventListener("pointerdown", skip, true);
           window.removeEventListener("keydown", skip, true);
@@ -498,9 +530,7 @@ export default function Flight() {
           window.removeEventListener("scroll", skip);
         };
         function skip() {
-          if (!intro) return;
-          skippedAt = performance.now();
-          intro.progress(1);
+          intro?.progress(1);
         }
         const finishIntro = () => {
           stopSkips();
@@ -509,47 +539,38 @@ export default function Flight() {
           try {
             sessionStorage.setItem("ka-intro", "1");
           } catch {}
-          gsap.set([...items, ...late], { clearProps: "opacity,transform,visibility" });
           gsap.set([introPaper, introSvg], { opacity: 0 });
-          lenis.start();
-          ScrollTrigger.refresh();
+          render();
         };
 
         const startIntro = () => {
           owned = true;
-          lenis.stop();
           const rawA = raw(mapPath(spec.a, toArt));
           const st = { draw: 0, fly: 0, b: 0 };
-          gsap.set(introPaper, { opacity: 1 });
-          gsap.set(introSvg, { opacity: 1 });
-          gsap.set(items, { opacity: 0, y: 28 });
-          gsap.set(late, { opacity: 0 });
+          gsap.set([introPaper, introSvg], { opacity: 1 });
           root.classList.remove("intro");
           drawn("a", 0);
           drawn("b", 0);
-          drawn("loop", 0);
           apply({ ...flyPose(rawA, 0, heroStart.scale * 0.55), alpha: 0 });
 
+          // 600ms of drawing, after the text is on screen, then the photograph takes over.
           intro = gsap
             .timeline({ onComplete: finishIntro })
-            .to(st, { draw: 1, duration: 0.75, ease: "power1.inOut", onUpdate: () => drawn("a", st.draw) }, 0)
+            .to(st, { draw: 1, duration: 0.45, ease: "power1.inOut", onUpdate: () => drawn("a", st.draw) }, 0.1)
             .to(
               st,
               {
                 fly: 1,
-                duration: 0.85,
+                duration: 0.5,
                 ease: "power2.inOut",
                 onUpdate: () =>
                   apply(flyPose(rawA, st.fly, heroStart.scale * lerp(0.55, 1, st.fly), smooth(0, 0.12, st.fly))),
               },
-              0.2,
+              0.15,
             )
-            .to(st, { b: 1, duration: 0.4, ease: "power1.inOut", onUpdate: () => drawn("b", st.b) }, 0.55)
-            // Landed: the photograph takes over from the paper, the ink and the cut-out.
-            .to([introPaper, introSvg], { opacity: 0, duration: 0.25, ease: "none" }, 1.02)
-            .to(plane, { opacity: 0, duration: 0.25, ease: "none" }, 1.02)
-            .to(items, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.08 }, 1.0)
-            .to(late, { opacity: 1, duration: 0.35, ease: "power1.out" }, 1.3);
+            .to(st, { b: 1, duration: 0.3, ease: "power1.inOut", onUpdate: () => drawn("b", st.b) }, 0.35)
+            .to([introPaper, introSvg], { opacity: 0, duration: 0.2, ease: "none" }, 0.65)
+            .to(plane, { opacity: 0, duration: 0.2, ease: "none" }, 0.65);
 
           window.addEventListener("pointerdown", skip, true);
           window.addEventListener("keydown", skip, true);
@@ -557,54 +578,6 @@ export default function Flight() {
           window.addEventListener("touchstart", skip, true);
           window.addEventListener("scroll", skip);
         };
-
-        // ---------- Click the plane: one quick loop, then home ----------
-        let looping: gsap.core.Timeline | null = null;
-        const onPlane = () => {
-          if (looping || intro || owned || window.scrollY > 24) return;
-          if (performance.now() - skippedAt < 400) return; // the click that skipped the intro
-          owned = true;
-          // A loop in the plane's own frame (+x is its heading), turned to its 45 degree heading.
-          const L = spec.plane.w * artK * (desktop ? 0.55 : 0.4);
-          const flip = desktop ? -1 : 1; // desktop curls up and over; mobile curls down, inside the screen
-          const c = Math.cos(rad(PLANE_HEADING));
-          const s = Math.sin(rad(PLANE_HEADING));
-          const local = `M 0 0 C 0.9 ${0.05 * flip} 1.05 ${0.75 * flip} 0.45 ${0.85 * flip} C -0.15 ${0.95 * flip} -0.4 0 0 0`;
-          const d = mapPath(local, (x, y) => [heroStart.x + (x * c - y * s) * L, heroStart.y + (x * s + y * c) * L]);
-          ink("loop").setAttribute("d", d);
-          inkMask("loop").setAttribute("d", d);
-          const rawL = raw(d);
-          const st = { q: 0, draw: 0 };
-          drawn("a", 1);
-          drawn("b", 1);
-          drawn("loop", 0);
-          gsap.set(ink("loop"), { opacity: 1 });
-          apply(flyPose(rawL, 0, heroStart.scale));
-          looping = gsap
-            .timeline({
-              onComplete: () => {
-                looping = null;
-                owned = false;
-                render();
-              },
-            })
-            .to([introPaper, introSvg], { opacity: 1, duration: 0.15, ease: "none" }, 0)
-            .to(st, { draw: 1, duration: 0.45, ease: "power1.out", onUpdate: () => drawn("loop", st.draw) }, 0.05)
-            .to(
-              st,
-              {
-                q: 1,
-                duration: 1.0,
-                ease: "power1.inOut",
-                onUpdate: () => apply(flyPose(rawL, st.q, heroStart.scale * (1 - 0.45 * Math.sin(Math.PI * st.q)))),
-              },
-              0.12,
-            )
-            .to(ink("loop"), { opacity: 0, duration: 0.25, ease: "none" }, 0.95)
-            .to([introPaper, introSvg], { opacity: 0, duration: 0.22, ease: "none" }, 1.1)
-            .to(plane, { opacity: 0, duration: 0.22, ease: "none" }, 1.1);
-        };
-        hit.addEventListener("click", onPlane);
 
         ScrollTrigger.refresh();
         if (root.classList.contains("intro")) {
@@ -616,10 +589,7 @@ export default function Flight() {
         return () => {
           wobble.kill();
           intro?.progress(1);
-          looping?.progress(1);
           stopSkips();
-          hit.removeEventListener("click", onPlane);
-          hit.style.display = "";
           ScrollTrigger.removeEventListener("refresh", onRefresh);
           window.removeEventListener("scroll", render);
           document.removeEventListener("click", onClick);

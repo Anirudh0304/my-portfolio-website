@@ -14,6 +14,11 @@ export const hero = {
   last: "Anirudh",
   headline: "AI Product Manager building agents that run ad campaigns and handle voice calls.",
   role: "Associate Product Manager at Revspot.ai, Bengaluru.",
+  proof: [
+    { label: "Agent skills", text: "Designed the skills an AI growth agent uses, and wrote evals for each one." },
+    { label: "Voice calls", text: "Defined quality checks for voice-bot and human sales calls." },
+    { label: "Google Ads", text: "Introduced Google Ads to the product, with UAT before each release." },
+  ],
 };
 
 export type Project = {
@@ -24,6 +29,8 @@ export type Project = {
   chips: string[];
   shot: string;
   caption?: string;
+  /** One line under the description in the viewer: a decision or an honest limit. Empty renders nothing. */
+  note?: string;
   cta: { label: string; href: string };
 };
 
@@ -37,6 +44,7 @@ export const projects: Project[] = [
     line: "Replay real UK tender amendments and trace which bid approvals need another look.",
     chips: ["Python", "JavaScript", "Public tender data"],
     shot: "/shots/tender-amendment-review.png",
+    note: "",
     cta: { label: "Open the live demo", href: demo("tender-amendment-review") },
   },
   {
@@ -46,6 +54,7 @@ export const projects: Project[] = [
     label: "Built independently on synthetic data.",
     chips: ["TypeScript", "Rule-based matching", "Tests"],
     shot: "/shots/negative-keyword-preflight.png",
+    note: "",
     cta: { label: "Open the live demo", href: demo("negative-keyword-preflight") },
   },
   {
@@ -55,6 +64,7 @@ export const projects: Project[] = [
     label: "Built independently on synthetic data.",
     chips: ["TypeScript", "CSV validation", "Tests"],
     shot: "/shots/conversion-discrepancy-triage.png",
+    note: "Decision: when a day of data is missing, it holds back instead of guessing.",
     cta: { label: "Open the live demo", href: demo("conversion-discrepancy-triage") },
   },
   {
@@ -65,6 +75,7 @@ export const projects: Project[] = [
     shot: "/shots/trendsage.png",
     caption:
       "Mockup of the dashboard layout. Data: public BBC and NYT RSS headlines fetched on 6 Dec 2026, scored by the repo's own VADER, spaCy, and country-matching code.",
+    note: "Known limit: fuzzy country matching can misread names, for example Roman as Oman.",
     cta: { label: "View on GitHub", href: "https://github.com/Anirudh0304/TrendSage-Lite" },
   },
   {
@@ -74,11 +85,11 @@ export const projects: Project[] = [
     chips: ["Python", "Pandas", "PyPortfolioOpt", "Streamlit"],
     shot: "/shots/quantpegy.png",
     caption: "Run on 6 Dec 2026, public data (US universe, 2020 to date, max Sharpe).",
+    note: "This is a backtest on public data, not live returns.",
     cta: { label: "View on GitHub", href: "https://github.com/Anirudh0304/QuantPEGY" },
   },
 ];
 
-export type CaseStudy = { problem: string; approach: string; result: string };
 export type Stage = {
   id: string;
   name: string;
@@ -86,8 +97,8 @@ export type Stage = {
   headline: string;
   sentence: string;
   note?: string;
-  caseTitle?: string;
-  case?: CaseStudy;
+  /** The Revspot case this stage opens, by slug. */
+  caseSlug?: string;
 };
 
 export const stages: Stage[] = [
@@ -98,7 +109,7 @@ export const stages: Stage[] = [
     headline: "Start close to the problem.",
     sentence:
       "I talk to the people involved, look at the raw data, and write down what I don't know yet. Only then do I propose anything.",
-    note: "Each case below begins with this step, so it doesn't get a case of its own.",
+    note: "Every case here begins with this step, so it doesn't get a case of its own.",
   },
   {
     id: "scope",
@@ -107,15 +118,7 @@ export const stages: Stage[] = [
     headline: "Turn a fuzzy ask into something buildable.",
     sentence:
       "I ran discovery on how a growth product organizes campaigns, qualifies leads, and handles project setup. Then I prototyped each idea in React and Next.",
-    caseTitle: "Discovery and prototypes for a growth product",
-    case: {
-      problem:
-        "A few areas of the product, like how it organizes campaigns, qualifies leads, and handles project setup, needed clear definitions before anyone could build them.",
-      approach:
-        "I ran discovery on each one, wrote down the options, and built clickable prototypes in React and Next.",
-      result:
-        "The team could weigh decisions against working screens, so less got lost between the idea and the build.",
-    },
+    caseSlug: "discovery-prototypes",
   },
   {
     id: "build",
@@ -124,13 +127,7 @@ export const stages: Stage[] = [
     headline: "Design the skills an AI agent works with.",
     sentence:
       "I worked on an AI growth agent. I designed the skills it uses to plan and run ad campaigns, and helped implement them.",
-    caseTitle: "Skills for an AI growth agent",
-    case: {
-      problem: "An AI agent is only as good as the jobs you give it and how clearly you define each one.",
-      approach:
-        "I broke the agent's work into skills, each with a clear goal and a clear idea of what a good result looks like.",
-      result: "Each skill became something we could build, test, and improve on its own.",
-    },
+    caseSlug: "agent-skills",
   },
   {
     id: "evaluate",
@@ -139,13 +136,7 @@ export const stages: Stage[] = [
     headline: "Write the evals, then fix the skill until it passes.",
     sentence:
       "For each skill, I wrote evals that check whether it makes the right decisions and produces the right output. When a skill failed, I changed the skill and ran the evals again.",
-    caseTitle: "Evals for an agent's skills",
-    case: {
-      problem: "An agent can look right in a demo and still make the wrong call in a real case.",
-      approach:
-        "I wrote evals for each skill that test its decisions and its outputs, then iterated on the skill until it passed. While debugging the test setup, I also cut a slow agent flow down to a single call.",
-      result: "Skills we could trust, and a flow that runs in roughly half the time.",
-    },
+    caseSlug: "agent-evals",
   },
   {
     id: "ship",
@@ -154,15 +145,107 @@ export const stages: Stage[] = [
     headline: "Google Ads, released with care.",
     sentence:
       "I introduced Google Ads to the product. Before a release, I write acceptance criteria, then run UAT and release testing against them.",
-    caseTitle: "Google Ads, plus UAT and release testing",
-    case: {
+    caseSlug: "google-ads",
+  },
+];
+
+/**
+ * Revspot cases. Rows left empty ("") are not rendered: Anirudh will supply the real
+ * tradeoffs, artifacts, and figures. Never fill them in.
+ */
+export type Case = {
+  slug: string;
+  stage: string;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  line: string;
+  chips: string[];
+  rows: { problem: string; role: string; decision: string; tradeoff: string; result: string; artifact: string };
+};
+
+const stageOf = (id: string) => stages.find((s) => s.id === id)!;
+
+export const cases: Case[] = [
+  {
+    slug: "agent-skills",
+    stage: "Build",
+    kicker: "Build · Make it real enough to test",
+    title: "Skills for an AI growth agent",
+    subtitle: stageOf("build").headline,
+    line: stageOf("build").sentence,
+    chips: [],
+    rows: {
+      problem: "An AI agent is only as good as the jobs you give it and how clearly you define each one.",
+      role: "I designed the skills it uses to plan and run ad campaigns, and helped implement them.",
+      decision:
+        "I broke the agent's work into skills, each with a clear goal and a clear idea of what a good result looks like.",
+      tradeoff: "",
+      result: "Each skill became something we could build, test, and improve on its own.",
+      artifact: "",
+    },
+  },
+  {
+    slug: "agent-evals",
+    stage: "Evaluate",
+    kicker: "Evaluate · Prove it works",
+    title: "Evals for an agent's skills",
+    subtitle: stageOf("evaluate").headline,
+    line: stageOf("evaluate").sentence,
+    chips: ["Role: skill design and evals", "Revspot.ai, 2026", "AI growth agent"],
+    rows: {
+      problem: "An agent can look right in a demo and still make the wrong call in a real case.",
+      role: "I designed the skills an AI growth agent uses, wrote evals that check each skill's decisions and outputs, and helped implement them.",
+      decision:
+        "When a skill failed, I changed the skill and ran the evals again. While debugging the test setup, I also cut a slow agent flow down to a single call.",
+      tradeoff: "",
+      result: "Skills we could trust, and a flow that runs in roughly half the time.",
+      artifact: "",
+    },
+  },
+  {
+    slug: "google-ads",
+    stage: "Ship",
+    kicker: "Ship · Get it out, correctly",
+    title: "Google Ads, plus UAT and release testing",
+    subtitle: stageOf("ship").headline,
+    line: stageOf("ship").sentence,
+    chips: [],
+    rows: {
       problem: "A new ad platform touches many parts of a product at once, so a lot can break.",
-      approach:
+      role: "I introduced Google Ads to the product, wrote the acceptance criteria, and ran UAT and release testing.",
+      decision:
         "I wrote acceptance criteria for each piece, then ran UAT and release testing against them before anything went live.",
+      tradeoff: "",
       result: "Google Ads became part of the product, with each release checked against clear criteria.",
+      artifact: "",
+    },
+  },
+  {
+    slug: "discovery-prototypes",
+    stage: "Scope",
+    kicker: "Scope · Decide what to build",
+    title: "Discovery and prototypes for a growth product",
+    subtitle: stageOf("scope").headline,
+    line: stageOf("scope").sentence,
+    chips: [],
+    rows: {
+      problem:
+        "A few areas of the product, like how it organizes campaigns, qualifies leads, and handles project setup, needed clear definitions before anyone could build them.",
+      role: "I ran the discovery and built the prototypes.",
+      decision:
+        "I ran discovery on each one, wrote down the options, and built clickable prototypes in React and Next.",
+      tradeoff: "",
+      result: "The team could weigh decisions against working screens, so less got lost between the idea and the build.",
+      artifact: "",
     },
   },
 ];
+
+/** Opens a case in the shared case dialog, remembering what opened it so focus can return. */
+export const CASE_EVENT = "case:open";
+export const openCase = (slug: string, from?: HTMLElement | null) =>
+  window.dispatchEvent(new CustomEvent(CASE_EVENT, { detail: { slug, from: from ?? null } }));
 
 type Stop = { title: string; meta: string; points?: string[] };
 
@@ -176,6 +259,7 @@ export const journey: { label: string; stops: Stop[] }[] = [
     points: [
       "Designed the skills an AI growth agent uses, and wrote evals that check each skill's decisions and outputs.",
       "Introduced Google Ads to the product.",
+      "Defined quality checks for voice-bot and human sales calls, using call transcripts to find missed qualification steps.",
       "Ran product discovery and built prototypes in React and Next.",
       "Wrote acceptance criteria, and ran UAT and release testing.",
     ],
