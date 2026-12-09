@@ -1,28 +1,19 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import CaseStudyPage from "@/components/CaseStudyPage";
 import ConversionTriageWalkthrough from "@/components/ConversionTriageWalkthrough";
 import { conversionCasePath } from "@/lib/content";
+import { caseMetadata } from "@/lib/seo";
 
-const title = "Conversion Discrepancy Triage";
-const description = "How I designed a report comparison that withholds a conversion gap when the evidence is incomplete. Try the missing-day walkthrough.";
 const demoRoot = "/demos/conversion-discrepancy-triage";
 const shot = "/shots/conversion-discrepancy-triage.png";
-
-export const metadata: Metadata = {
-  title: `${title} | Konduri Anirudh`,
-  description,
-  alternates: { canonical: conversionCasePath },
-  openGraph: {
-    type: "article",
-    url: conversionCasePath,
-    title,
-    description,
-    siteName: "Konduri Anirudh",
-    images: [{ url: shot, width: 1600, height: 1000, alt: "Conversion Discrepancy Triage prototype with its report inputs and assessment" }],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [shot] },
+const search = {
+  path: conversionCasePath,
+  title: "Conversion Discrepancy Triage",
+  description: "See why a missing daily row can invalidate a conversion comparison, and how a corrected export changes the decision from hold to compare.",
+  image: { url: shot, width: 1600, height: 1000, alt: "Conversion Discrepancy Triage prototype with its report inputs and assessment" },
 };
+
+export const metadata = caseMetadata(search);
 
 const sections = [
   {
@@ -59,9 +50,9 @@ const sections = [
 export default function ConversionDiscrepancyCase() {
   return (
     <CaseStudyPage
-      title={title}
+      search={search}
       byline="Konduri Anirudh · Independent product prototype"
-      summary="I built a tool that checks whether two conversion reports can be compared, explains what evidence is missing, and suggests what to verify next."
+      summary="Conversion Discrepancy Triage compares reports only after the selected events and daily coverage align. A missing row holds the comparison. A confirmed zero counts as data. The synthetic walkthrough shows how a corrected export makes the totals comparable."
       walkthroughHref="#walkthrough"
     >
       <section id="walkthrough" aria-labelledby="conversion-walkthrough-title" className="scroll-mt-5">

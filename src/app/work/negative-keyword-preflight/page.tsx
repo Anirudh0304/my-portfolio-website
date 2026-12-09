@@ -1,28 +1,19 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import CaseStudyPage from "@/components/CaseStudyPage";
 import PreflightWalkthrough from "@/components/PreflightWalkthrough";
 import { preflightCasePath } from "@/lib/content";
+import { caseMetadata } from "@/lib/seo";
 
-const title = "Negative Keyword Preflight";
-const description = "How I designed a review tool that separates new negative-keyword conflicts from existing ones. Try the launch decision yourself.";
 const demo = "/demos/negative-keyword-preflight/index.html";
 const shot = "/shots/negative-keyword-preflight.png";
-
-export const metadata: Metadata = {
-  title: `${title} | Konduri Anirudh`,
-  description,
-  alternates: { canonical: preflightCasePath },
-  openGraph: {
-    type: "article",
-    url: preflightCasePath,
-    title,
-    description,
-    siteName: "Konduri Anirudh",
-    images: [{ url: shot, width: 1600, height: 1000, alt: "Negative Keyword Preflight prototype with sample campaign inputs" }],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [shot] },
+const search = {
+  path: preflightCasePath,
+  title: "Negative Keyword Preflight",
+  description: "Compare current and proposed negative keyword lists, identify new conflicts on must-keep searches, and see the rule behind each match.",
+  image: { url: shot, width: 1600, height: 1000, alt: "Negative Keyword Preflight prototype with sample campaign inputs" },
 };
+
+export const metadata = caseMetadata(search);
 
 const sections = [
   {
@@ -58,9 +49,9 @@ const sections = [
 export default function NegativeKeywordPreflightCase() {
   return (
     <CaseStudyPage
-      title={title}
+      search={search}
       byline="Konduri Anirudh · Independent product prototype"
-      summary="I built a prelaunch review tool that shows which intended searches a proposed list edit would newly block and identifies the rules that match."
+      summary="I built Negative Keyword Preflight to separate new search conflicts from ones that already existed. In the synthetic example, a proposed edit should pause when it newly matches a must-keep search. The report points to both rules that need review."
       walkthroughHref="#walkthrough"
     >
       <section id="walkthrough" aria-labelledby="walkthrough-title" className="scroll-mt-5">

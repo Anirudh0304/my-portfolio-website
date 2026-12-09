@@ -1,34 +1,24 @@
 import Link from "next/link";
-import type { Metadata } from "next";
 import CaseStudyPage from "@/components/CaseStudyPage";
 import EvaluationWalkthrough from "@/components/EvaluationWalkthrough";
 import { cases, evalsCasePath, growthCasePath } from "@/lib/content";
+import { caseMetadata } from "@/lib/seo";
 
 const [study] = cases;
-const title = `${study.title} | Konduri Anirudh`;
-const description = "How I broke campaign work into skills with clear goals and testable outputs, with an illustrated skill brief and an interactive budget check.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: growthCasePath },
-  openGraph: {
-    type: "article",
-    url: growthCasePath,
-    title,
-    description,
-    siteName: "Konduri Anirudh",
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 627, alt: "Folded paper plane on blue paper" }],
-  },
-  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
+const search = {
+  path: growthCasePath,
+  title: study.title,
+  description: "Konduri Anirudh designed campaign skills with clear inputs, expected outputs, and evaluation criteria for an AI growth agent at Revspot.ai.",
 };
+
+export const metadata = caseMetadata(search);
 
 export default function GrowthAgentCase() {
   return (
     <CaseStudyPage
-      title={study.title}
+      search={search}
       byline="Konduri Anirudh · Associate Product Manager, Revspot.ai"
-      summary={study.line}
+      summary="At Revspot.ai, I split campaign planning and execution into AI agent skills with distinct goals and expected outputs. The team could test each skill independently. The fictional budget example shows how I turn an output requirement into a check you can run."
       walkthroughHref="#evaluation"
     >
       <div className="grid max-w-[65ch] gap-9 text-[17px]">

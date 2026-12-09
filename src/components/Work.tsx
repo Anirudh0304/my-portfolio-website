@@ -1,16 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { cases, conversionCasePath, evalsCasePath, growthCasePath, openCase, preflightCasePath, projects } from "@/lib/content";
+import { cases, conversionCasePath, evalsCasePath, growthCasePath, openCase, preflightCasePath, projects, workCaseId } from "@/lib/content";
 import Viewer from "./Viewer";
 
 const VT = "work-shot";
 const [growthCase, , ...remainingCases] = cases;
-const preflightIndex = projects.findIndex((project) => project.slug === "negative-keyword-preflight");
-const preflight = projects[preflightIndex];
+const caseStudies = [
+  {
+    path: growthCasePath,
+    title: growthCase.title,
+    context: "Revspot.ai",
+    decision: "Split campaign work into skills with a clear job, expected output, and check.",
+    previewTitle: "Campaign-planning skill brief",
+    preview: [
+      ["Goal", "Propose a plan for review"],
+      ["Acceptance check", "Proposed spend ≤ 500"],
+    ],
+  },
+  {
+    path: evalsCasePath,
+    title: "Evaluating the agent’s decisions",
+    context: "Revspot.ai",
+    decision: "Check the choice of action separately from the quality of the response.",
+    previewTitle: "Ambiguous campaign request",
+    preview: [
+      ["First output", "Chooses a campaign"],
+      ["Revised output", "Asks which campaign"],
+    ],
+  },
+  {
+    path: preflightCasePath,
+    title: "Negative Keyword Preflight",
+    context: "Independent prototype",
+    decision: "Pause an edit when it introduces a conflict on a must-keep search.",
+    previewTitle: "Conflict report",
+    preview: [
+      ["New conflict", "Must-keep search"],
+      ["Existing conflict", "Free-trial phrase"],
+    ],
+  },
+  {
+    path: conversionCasePath,
+    title: "Conversion Discrepancy Triage",
+    context: "Independent prototype",
+    decision: "Withhold the conversion gap until both reports cover every shared day.",
+    previewTitle: "Report coverage",
+    preview: [
+      ["Incomplete export", "Ads: 2 of 3 days"],
+      ["Corrected export", "56 vs. 55 conversions"],
+    ],
+  },
+];
+const caseProjectPaths = new Map([
+  ["negative-keyword-preflight", preflightCasePath],
+  ["conversion-discrepancy-triage", conversionCasePath],
+]);
 const row = "group flex min-h-12 w-full items-center justify-between gap-4 border-b border-line py-3 text-left hover:bg-blue/35";
 
 function WorkArrow() {
@@ -81,6 +128,26 @@ export default function Work() {
     return () => window.removeEventListener("popstate", sync);
   }, []);
 
+  useEffect(() => {
+    let frame = 0;
+    const focusCase = () => {
+      cancelAnimationFrame(frame);
+      const id = location.hash.slice(1);
+      if (!caseStudies.some(({ path }) => workCaseId(path) === id)) return;
+      frame = requestAnimationFrame(() => {
+        const card = document.getElementById(id);
+        card?.scrollIntoView({ block: "start", behavior: "instant" });
+        card?.focus({ preventScroll: true });
+      });
+    };
+    focusCase();
+    window.addEventListener("hashchange", focusCase);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", focusCase);
+    };
+  }, []);
+
   // Focus returns to the row that opened the viewer, however it was opened. After the dialog
   // has closed and restored its own focus, so ours wins.
   useEffect(() => {
@@ -98,53 +165,40 @@ export default function Work() {
           Work
         </h2>
 
-        <article className="mt-8 border-y border-line md:mt-10">
-          <Link
-            href={growthCasePath}
-            className="group grid w-full items-center gap-6 py-6 text-left hover:bg-blue/35 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-8 md:px-5 md:py-9"
-          >
-            <span className="block">
-              <span className="display block text-[36px] md:text-[clamp(40px,4.1vw,64px)]">{growthCase.title}</span>
-              <span className="mt-2 block text-[15px] font-medium">Revspot.ai · Skill design and evaluation</span>
-              <span className="mt-3 block max-w-[54ch] text-[16px] text-muted md:text-[18px]">{growthCase.line}</span>
-              <span className="mt-4 inline-flex items-center gap-3 text-[16px] font-medium">
-                <span className="ink-link">Read the case study</span><WorkArrow />
-              </span>
-            </span>
-            <span aria-hidden className="block border border-line bg-blue/55 p-4 md:p-6">
-              <span className="display block text-[25px] md:text-[32px]">How a skill gets tested</span>
-              <span className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] md:text-[16px]">
-                <span>Define the goal</span><span>→</span><span>Check the output</span><span>→</span><span>Revise and rerun</span>
-              </span>
-              <span className="mt-3 block border-t border-dashed border-muted pt-2 text-[14px]">Illustrative workflow</span>
-            </span>
-          </Link>
-        </article>
-
-        <div className="grid md:grid-cols-2 md:divide-x md:divide-line">
-          <Link href={evalsCasePath}
-            className="group flex flex-col items-start border-b border-line py-6 text-left hover:bg-blue/35 md:p-5 md:py-8">
-            <span className="display text-[32px]">Evaluating the agent’s decisions</span>
-            <span className="mt-2 text-[15px] font-medium">Revspot.ai</span>
-            <span className="mt-2 max-w-[48ch] text-[16px] text-muted">I wrote checks for what each skill decided and produced, then revised the skills that failed.</span>
-            <span className="mt-4 inline-flex items-center gap-3 text-[16px]"><span className="ink-link">Read the eval case</span><WorkArrow /></span>
-          </Link>
-          <Link
-            ref={(el) => { rowRefs.current[preflightIndex] = el; }}
-            href={preflightCasePath}
-            className="group grid content-start gap-4 border-b border-line py-6 text-left hover:bg-blue/35 md:p-5 md:py-8"
-          >
-            <span data-thumb className="relative aspect-[2/1] overflow-hidden border border-line bg-card">
-              <Image src={preflight.shot} alt="" fill sizes="(min-width: 768px) 40vw, 85vw" className="object-cover object-top" />
-            </span>
-            <span>
-              <span className="display block text-[32px]">{preflight.name}</span>
-              <span className="mt-2 block text-[15px] font-medium">{preflight.label}</span>
-              <span className="mt-2 block text-[16px] text-muted">Flags intended searches that a proposed negative keyword could block.</span>
-              <span className="mt-4 inline-flex items-center gap-3 text-[16px]"><span className="ink-link">Read the Preflight case study</span><WorkArrow /></span>
-            </span>
-          </Link>
-        </div>
+        <h3 id="selected-cases" className="display mt-5 text-[30px] md:text-[36px]">Detailed case studies</h3>
+        <ul aria-labelledby="selected-cases" className="mt-4 grid border-t border-line md:grid-cols-2">
+          {caseStudies.map((study) => {
+            const projectIndex = projects.findIndex((project) => caseProjectPaths.get(project.slug) === study.path);
+            return (
+              <li key={study.path} className="border-b border-line md:odd:border-r">
+                <Link
+                  id={workCaseId(study.path)}
+                  ref={projectIndex < 0 ? undefined : (el) => { rowRefs.current[projectIndex] = el; }}
+                  href={study.path}
+                  className="group flex h-full flex-col gap-4 py-5 text-left transition-colors hover:bg-blue/35 focus-visible:bg-blue/35 md:p-6"
+                >
+                  <span>
+                    <span className="display block text-[34px] md:text-[clamp(34px,3.1vw,46px)]">{study.title}</span>
+                    <span className="mt-2 block text-[15px] font-medium">{study.context}</span>
+                    <span className="mt-2 block max-w-[49ch] text-[16px] text-navy/80">{study.decision}</span>
+                  </span>
+                  <span aria-hidden className="mt-auto block border border-line bg-blue/50 px-4 py-3">
+                    <span className="display block text-[25px]">{study.previewTitle}</span>
+                    {study.preview.map(([label, detail]) => (
+                      <span key={label} className="mt-2 grid gap-x-4 gap-y-0.5 border-t border-dashed border-muted/60 pt-2 text-[14px] sm:grid-cols-2">
+                        <span className="font-medium">{label}</span><span>{detail}</span>
+                      </span>
+                    ))}
+                    <span className="mt-2 block text-[13px] text-navy/80">Illustrative example</span>
+                  </span>
+                  <span className="inline-flex items-center gap-3 text-[16px] font-medium">
+                    <span className="ink-link">Read the case study</span><WorkArrow />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
         <h3 className="display mt-10 text-[34px] md:mt-14 md:text-[42px]">More work</h3>
         <div className="mt-5 grid gap-6 md:grid-cols-2 md:gap-10">
@@ -163,18 +217,12 @@ export default function Work() {
           <div>
             <h4 className="mb-2 text-[15px] font-medium">Independent projects</h4>
             <ul className="border-t border-line">
-              {projects.map((project, i) => i !== preflightIndex && (
+              {projects.map((project, i) => !caseProjectPaths.has(project.slug) && (
                 <li key={project.slug}>
-                  {project.slug === "conversion-discrepancy-triage" ? (
-                    <Link ref={(el) => { rowRefs.current[i] = el; }} className={row} href={conversionCasePath}>
-                      <span>{project.name}</span><WorkArrow />
-                    </Link>
-                  ) : (
-                    <a ref={(el) => { rowRefs.current[i] = el; }} className={row} href={`#work/${project.slug}`}
-                      aria-haspopup="dialog" onClick={(e) => openAt(i, e)}>
-                      <span>{project.name}</span><WorkArrow />
-                    </a>
-                  )}
+                  <a ref={(el) => { rowRefs.current[i] = el; }} className={row} href={`#work/${project.slug}`}
+                    aria-haspopup="dialog" onClick={(e) => openAt(i, e)}>
+                    <span>{project.name}</span><WorkArrow />
+                  </a>
                 </li>
               ))}
             </ul>

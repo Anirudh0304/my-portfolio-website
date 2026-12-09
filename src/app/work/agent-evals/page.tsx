@@ -1,33 +1,23 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import CaseStudyPage from "@/components/CaseStudyPage";
 import DecisionEvalWalkthrough from "@/components/DecisionEvalWalkthrough";
 import { evalsCasePath, growthCasePath } from "@/lib/content";
+import { caseMetadata } from "@/lib/seo";
 
-const title = "Evaluating the agent’s decisions";
-const description = "How I wrote evaluations for an AI growth agent at Revspot.ai, and an interactive example of diagnosing a wrong action and checking the revision.";
-
-export const metadata: Metadata = {
-  title: `${title} | Konduri Anirudh`,
-  description,
-  alternates: { canonical: evalsCasePath },
-  openGraph: {
-    type: "article",
-    url: evalsCasePath,
-    title,
-    description,
-    siteName: "Konduri Anirudh",
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 627, alt: "Folded paper plane on blue paper" }],
-  },
-  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image.png"] },
+const search = {
+  path: evalsCasePath,
+  title: "Evaluating an AI growth agent’s decisions",
+  description: "How Konduri Anirudh checked an AI growth agent’s decisions and outputs separately at Revspot.ai, with a simulated failure and rerun.",
 };
+
+export const metadata = caseMetadata(search);
 
 export default function AgentEvaluationsCase() {
   return (
     <CaseStudyPage
-      title={title}
+      search={search}
       byline="Konduri Anirudh · Associate Product Manager, Revspot.ai"
-      summary="I wrote checks for what an AI growth agent decided and what it returned. When a skill failed, I revised it and reran the evaluation."
+      summary="I evaluated an AI growth agent by checking its chosen action and its output separately. When a check failed, I revised the relevant skill and reran the evaluation. The fictional campaign example shows how to test a fix without causing a valid request to fail."
       walkthroughHref="#walkthrough"
     >
       <section id="walkthrough" aria-labelledby="eval-walkthrough-title" className="scroll-mt-5">

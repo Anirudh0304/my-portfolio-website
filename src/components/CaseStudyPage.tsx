@@ -1,23 +1,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { workCaseId } from "@/lib/content";
+import { caseArticleSchema, type CaseSearchDetails } from "@/lib/seo";
+import JsonLd from "./JsonLd";
 import CopyCaseLink from "./CopyCaseLink";
 
 type CaseStudyPageProps = {
-  title: string;
+  search: CaseSearchDetails;
   byline: string;
   summary: string;
   walkthroughHref: string;
   children: ReactNode;
 };
 
-export default function CaseStudyPage({ title, byline, summary, walkthroughHref, children }: CaseStudyPageProps) {
+export default function CaseStudyPage({ search, byline, summary, walkthroughHref, children }: CaseStudyPageProps) {
+  const workTarget = `/#${workCaseId(search.path)}`;
   return (
     <>
+      <JsonLd data={caseArticleSchema(search)} />
       <header className="bg-blue">
         <nav aria-label="Portfolio" className="mx-auto flex max-w-[76rem] flex-wrap items-center justify-between gap-x-5 px-[var(--edge)] py-2 text-[15px]">
           <Link href="/" className="inline-flex min-h-11 items-center font-medium">Konduri Anirudh</Link>
-          <Link href="/#work" className="ink-link inline-flex min-h-11 items-center">Back to work</Link>
+          <Link href={workTarget} scroll={false} className="ink-link inline-flex min-h-11 items-center">Back to work</Link>
         </nav>
       </header>
       <main>
@@ -25,7 +30,7 @@ export default function CaseStudyPage({ title, byline, summary, walkthroughHref,
           <header className="border-b border-line bg-blue">
             <div className="mx-auto grid max-w-[76rem] items-center gap-4 px-[var(--edge)] pb-8 pt-7 sm:grid-cols-[minmax(0,1fr)_minmax(7rem,25%)] md:gap-8 md:pb-14 md:pt-12">
               <div>
-                <h1 id="case-study-title" className="display max-w-[15ch] text-[clamp(3.1rem,7vw,6rem)]">{title}</h1>
+                <h1 id="case-study-title" className="display max-w-[15ch] text-[clamp(3.1rem,7vw,6rem)]">{search.title}</h1>
                 <p className="mt-3 text-[16px] font-medium">{byline}</p>
                 <p className="mt-4 max-w-[53ch] text-[18px]">{summary}</p>
                 <div className="mt-5 flex flex-wrap items-start gap-x-5 gap-y-2">
@@ -43,7 +48,7 @@ export default function CaseStudyPage({ title, byline, summary, walkthroughHref,
             <div className="max-w-[48rem] py-9 md:py-12">
               {children}
               <footer className="mt-9 border-t border-line pt-4">
-                <Link href="/#work" className="ink-link inline-flex min-h-11 items-center text-[16px]">Back to selected work</Link>
+                <Link href={workTarget} scroll={false} className="ink-link inline-flex min-h-11 items-center text-[16px]">Back to selected work</Link>
               </footer>
             </div>
           </div>
