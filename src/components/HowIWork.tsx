@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { cases, growthCasePath, openCase, stages, type Stage } from "@/lib/content";
+import { cases, evalsCasePath, growthCasePath, openCase, stages, type Stage } from "@/lib/content";
 import { LOOP, LOOP_EVENT, LOOP_VB, stopAngle } from "@/lib/flight";
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -24,13 +24,14 @@ function labelAt(i: number) {
 
 function StageText({ s, i }: { s: Stage; i: number }) {
   const c = s.caseSlug ? cases.find((x) => x.slug === s.caseSlug) : undefined;
+  const href = c?.slug === "agent-skills" ? growthCasePath : c?.slug === "agent-evals" ? evalsCasePath : null;
   return (
     <>
       <h3 className="display text-[34px] leading-[1.06] md:text-[42px]">{s.name}</h3>
       <p className="mt-4 text-[16px] md:text-[18px]">{s.sentence}</p>
-      {c?.slug === "agent-skills" ? (
-        <Link href={growthCasePath} className="ink-link mt-3 inline-flex min-h-11 items-center text-[16px] md:text-[17px]">
-          Read the growth-agent case study
+      {href ? (
+        <Link href={href} className="ink-link mt-3 inline-flex min-h-11 items-center text-[16px] md:text-[17px]">
+          {href === growthCasePath ? "Read the growth-agent case study" : "Read the agent evaluations case study"}
         </Link>
       ) : c ? (
         <button

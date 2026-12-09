@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CASE_EVENT, cases, growthCasePath } from "@/lib/content";
+import { CASE_EVENT, cases } from "@/lib/content";
 
-const dialogCases = cases.filter((item) => item.slug !== "agent-skills");
+const dialogCases = cases.filter((item) => item.slug !== "agent-skills" && item.slug !== "agent-evals");
 
 const ROWS = [
   ["problem", "Problem"],
@@ -118,11 +117,6 @@ export default function CaseDialog() {
               </div>
             ))}
           </dl>
-          {c.slug === "agent-evals" && (
-            <Link href={growthCasePath} className="ink-link mt-3 inline-flex min-h-11 items-center text-[16px]">
-              Read the growth-agent case study
-            </Link>
-          )}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <p className="label text-muted">
               {num(index! + 1)} / {num(dialogCases.length)} · ← → to move between cases

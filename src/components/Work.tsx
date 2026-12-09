@@ -4,11 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { cases, growthCasePath, openCase, projects } from "@/lib/content";
+import { cases, evalsCasePath, growthCasePath, openCase, preflightCasePath, projects } from "@/lib/content";
 import Viewer from "./Viewer";
 
 const VT = "work-shot";
-const [growthCase, evalCase, ...remainingCases] = cases;
+const [growthCase, , ...remainingCases] = cases;
 const preflightIndex = projects.findIndex((project) => project.slug === "negative-keyword-preflight");
 const preflight = projects[preflightIndex];
 const row = "group flex min-h-12 w-full items-center justify-between gap-4 border-b border-line py-3 text-left hover:bg-blue/35";
@@ -101,14 +101,13 @@ export default function Work() {
         <article className="mt-8 border-y border-line md:mt-10">
           <Link
             href={growthCasePath}
-            aria-labelledby="growth-feature-title growth-feature-action"
             className="group grid w-full items-center gap-6 py-6 text-left hover:bg-blue/35 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-8 md:px-5 md:py-9"
           >
             <span className="block">
-              <span id="growth-feature-title" className="display block text-[36px] md:text-[clamp(40px,4.1vw,64px)]">{growthCase.title}</span>
+              <span className="display block text-[36px] md:text-[clamp(40px,4.1vw,64px)]">{growthCase.title}</span>
               <span className="mt-2 block text-[15px] font-medium">Revspot.ai · Skill design and evaluation</span>
               <span className="mt-3 block max-w-[54ch] text-[16px] text-muted md:text-[18px]">{growthCase.line}</span>
-              <span id="growth-feature-action" className="mt-4 inline-flex items-center gap-3 text-[16px] font-medium">
+              <span className="mt-4 inline-flex items-center gap-3 text-[16px] font-medium">
                 <span className="ink-link">Read the case study</span><WorkArrow />
               </span>
             </span>
@@ -123,32 +122,28 @@ export default function Work() {
         </article>
 
         <div className="grid md:grid-cols-2 md:divide-x md:divide-line">
-          <button type="button" aria-haspopup="dialog" onClick={(e) => openCase(evalCase.slug, e.currentTarget)}
-            aria-labelledby="eval-feature-title eval-feature-action"
+          <Link href={evalsCasePath}
             className="group flex flex-col items-start border-b border-line py-6 text-left hover:bg-blue/35 md:p-5 md:py-8">
-            <span id="eval-feature-title" className="display text-[32px]">Evaluating the agent’s decisions</span>
+            <span className="display text-[32px]">Evaluating the agent’s decisions</span>
             <span className="mt-2 text-[15px] font-medium">Revspot.ai</span>
             <span className="mt-2 max-w-[48ch] text-[16px] text-muted">I wrote checks for what each skill decided and produced, then revised the skills that failed.</span>
-            <span id="eval-feature-action" className="mt-4 inline-flex items-center gap-3 text-[16px]"><span className="ink-link">Read the eval case</span><WorkArrow /></span>
-          </button>
-          <a
+            <span className="mt-4 inline-flex items-center gap-3 text-[16px]"><span className="ink-link">Read the eval case</span><WorkArrow /></span>
+          </Link>
+          <Link
             ref={(el) => { rowRefs.current[preflightIndex] = el; }}
-            href={`#work/${preflight.slug}`}
-            onClick={(e) => openAt(preflightIndex, e)}
-            aria-haspopup="dialog"
-            aria-labelledby="preflight-title preflight-action"
+            href={preflightCasePath}
             className="group grid content-start gap-4 border-b border-line py-6 text-left hover:bg-blue/35 md:p-5 md:py-8"
           >
             <span data-thumb className="relative aspect-[2/1] overflow-hidden border border-line bg-card">
               <Image src={preflight.shot} alt="" fill sizes="(min-width: 768px) 40vw, 85vw" className="object-cover object-top" />
             </span>
             <span>
-              <span id="preflight-title" className="display block text-[32px]">{preflight.name}</span>
+              <span className="display block text-[32px]">{preflight.name}</span>
               <span className="mt-2 block text-[15px] font-medium">{preflight.label}</span>
               <span className="mt-2 block text-[16px] text-muted">Flags intended searches that a proposed negative keyword could block.</span>
-              <span id="preflight-action" className="mt-4 inline-flex items-center gap-3 text-[16px]"><span className="ink-link">See the project</span><WorkArrow /></span>
+              <span className="mt-4 inline-flex items-center gap-3 text-[16px]"><span className="ink-link">Read the Preflight case study</span><WorkArrow /></span>
             </span>
-          </a>
+          </Link>
         </div>
 
         <h3 className="display mt-10 text-[34px] md:mt-14 md:text-[42px]">More work</h3>
