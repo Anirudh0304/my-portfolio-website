@@ -12,6 +12,7 @@ export const links = {
 export const growthCasePath = "/work/agent-skills";
 export const evalsCasePath = "/work/agent-evals";
 export const preflightCasePath = "/work/negative-keyword-preflight";
+export const conversionCasePath = "/work/conversion-discrepancy-triage";
 
 export const hero = {
   first: "Konduri",

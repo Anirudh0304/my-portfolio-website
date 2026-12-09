@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { cases, evalsCasePath, growthCasePath, openCase, preflightCasePath, projects } from "@/lib/content";
+import { cases, conversionCasePath, evalsCasePath, growthCasePath, openCase, preflightCasePath, projects } from "@/lib/content";
 import Viewer from "./Viewer";
 
 const VT = "work-shot";
@@ -165,10 +165,16 @@ export default function Work() {
             <ul className="border-t border-line">
               {projects.map((project, i) => i !== preflightIndex && (
                 <li key={project.slug}>
-                  <a ref={(el) => { rowRefs.current[i] = el; }} className={row} href={`#work/${project.slug}`}
-                    aria-haspopup="dialog" onClick={(e) => openAt(i, e)}>
-                    <span>{project.name}</span><WorkArrow />
-                  </a>
+                  {project.slug === "conversion-discrepancy-triage" ? (
+                    <Link ref={(el) => { rowRefs.current[i] = el; }} className={row} href={conversionCasePath}>
+                      <span>{project.name}</span><WorkArrow />
+                    </Link>
+                  ) : (
+                    <a ref={(el) => { rowRefs.current[i] = el; }} className={row} href={`#work/${project.slug}`}
+                      aria-haspopup="dialog" onClick={(e) => openAt(i, e)}>
+                      <span>{project.name}</span><WorkArrow />
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
