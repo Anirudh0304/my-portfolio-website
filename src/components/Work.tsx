@@ -1,66 +1,31 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { cases, openCase, projects } from "@/lib/content";
+import { cases, growthCasePath, openCase, projects } from "@/lib/content";
 import Viewer from "./Viewer";
 
 const VT = "work-shot";
-const ROW =
-  "group relative grid w-full grid-cols-[30px_1fr_72px] items-start gap-x-3 border-l-[3px] border-transparent py-6 pr-2 pl-1 text-left transition-colors duration-[180ms] hover:border-marigold hover:bg-card focus-visible:border-marigold md:grid-cols-[80px_1fr_136px] md:gap-x-0 md:py-7 md:pr-7 md:pl-[5px]";
-const NUM =
-  "label col-[1/2] row-[1/3] pt-2 text-muted transition-colors duration-[180ms] group-hover:text-navy md:pt-3";
-const TITLE =
-  "display col-[2/3] row-[1/2] block min-w-0 self-center text-[28px] leading-[1.05] md:max-w-[calc(100%-340px)] md:self-start md:text-[clamp(32px,2.9vw,42px)]";
-const TEXT = "col-[2/4] row-[2/3] min-w-0 md:col-[2/3] md:max-w-[calc(100%-340px)]";
-const THUMB = "relative col-[3/4] row-[1/2] mt-1 block aspect-[16/10] overflow-hidden border border-line md:row-[1/3] md:mt-2";
-const num = (n: number) => String(n).padStart(2, "0");
+const [growthCase, evalCase, ...remainingCases] = cases;
+const preflightIndex = projects.findIndex((project) => project.slug === "negative-keyword-preflight");
+const preflight = projects[preflightIndex];
+const row = "group flex min-h-12 w-full items-center justify-between gap-4 border-b border-line py-3 text-left hover:bg-blue/35";
 
-/** Revspot cases have no screenshots: a paper card with the stage name and a dashed arc. */
-function StageCard({ stage }: { stage: string }) {
+function WorkArrow() {
   return (
-    <span className={`${THUMB} bg-paper`} aria-hidden>
-      <svg viewBox="0 0 136 85" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
-        <path d="M 14 70 C 34 20, 96 12, 124 40" fill="none" stroke="var(--navy)" strokeWidth="1" strokeDasharray="4 4" />
-      </svg>
-      <span className="display absolute bottom-2 left-3 text-[17px] md:text-[22px]">{stage}</span>
-    </span>
+    <svg aria-hidden width="20" height="16" viewBox="0 0 20 16" className="shrink-0 transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1">
+      <path d="M1 8h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   );
 }
 
 export default function Work() {
   const [open, setOpen] = useState<number | null>(null);
-  const [hover, setHover] = useState<number | null>(null);
   const rowRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const trigger = useRef<HTMLElement | null>(null);
   const pushed = useRef(false);
-  const fine = useRef(false);
-  const lastPointer = useRef<{ x: number; y: number } | null>(null);
-
-  // The preview shows only on a fine pointer that really moved inside a row. A row sliding under
-  // a still cursor (scrolling) gets a synthetic move at the same screen point, which is ignored.
-  useEffect(() => {
-    const mq = matchMedia("(hover: hover) and (pointer: fine)");
-    fine.current = mq.matches;
-    const onMq = () => (fine.current = mq.matches);
-    const hide = () => setHover(null);
-    mq.addEventListener("change", onMq);
-    window.addEventListener("wheel", hide, { passive: true });
-    window.addEventListener("scroll", hide, { passive: true });
-    return () => {
-      mq.removeEventListener("change", onMq);
-      window.removeEventListener("wheel", hide);
-      window.removeEventListener("scroll", hide);
-    };
-  }, []);
-  const onMove = (i: number) => (e: React.PointerEvent) => {
-    if (!fine.current || e.pointerType !== "mouse") return;
-    const p = lastPointer.current;
-    lastPointer.current = { x: e.screenX, y: e.screenY };
-    if (p && p.x === e.screenX && p.y === e.screenY) return;
-    setHover(i);
-  };
 
   const show = useCallback((i: number | null, viaTransition: boolean) => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -78,9 +43,9 @@ export default function Work() {
   }, []);
 
   const openAt = (i: number, e?: React.MouseEvent) => {
+    if (e?.metaKey || e?.ctrlKey || e?.shiftKey || e?.altKey) return;
     e?.preventDefault();
     trigger.current = rowRefs.current[i];
-    setHover(null);
     history.pushState(null, "", `#work/${projects[i].slug}`);
     pushed.current = true;
     show(i, true);
@@ -133,67 +98,87 @@ export default function Work() {
           Work
         </h2>
 
-        <h3 className="mt-6 font-mono text-[12px] tracking-[0.02em] text-muted uppercase">At Revspot.ai</h3>
-        <ol className="mt-3 border-t border-line">
-          {cases.map((c, i) => (
-            <li key={c.slug} className="border-b border-line">
-              <button
-                type="button"
-                onClick={(e) => openCase(c.slug, e.currentTarget)}
-                aria-haspopup="dialog"
-                className={ROW}
-              >
-                <span className={NUM}>{num(i + 1)}</span>
-                <span className={TITLE}>{c.title}</span>
-                <span className={TEXT}>
-                  <span className="mt-2 block max-w-[62ch] text-[16px] text-muted md:mt-3 md:text-[18px]">{c.line}</span>
-                </span>
-                <StageCard stage={c.stage} />
-              </button>
-            </li>
-          ))}
-        </ol>
+        <article className="mt-8 border-y border-line md:mt-10">
+          <Link
+            href={growthCasePath}
+            aria-labelledby="growth-feature-title growth-feature-action"
+            className="group grid w-full items-center gap-6 py-6 text-left hover:bg-blue/35 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-8 md:px-5 md:py-9"
+          >
+            <span className="block">
+              <span id="growth-feature-title" className="display block text-[36px] md:text-[clamp(40px,4.1vw,64px)]">{growthCase.title}</span>
+              <span className="mt-2 block text-[15px] font-medium">Revspot.ai · Skill design and evaluation</span>
+              <span className="mt-3 block max-w-[54ch] text-[16px] text-muted md:text-[18px]">{growthCase.line}</span>
+              <span id="growth-feature-action" className="mt-4 inline-flex items-center gap-3 text-[16px] font-medium">
+                <span className="ink-link">Read the case study</span><WorkArrow />
+              </span>
+            </span>
+            <span aria-hidden className="block border border-line bg-blue/55 p-4 md:p-6">
+              <span className="display block text-[25px] md:text-[32px]">How a skill gets tested</span>
+              <span className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] md:text-[16px]">
+                <span>Define the goal</span><span>→</span><span>Check the output</span><span>→</span><span>Revise and rerun</span>
+              </span>
+              <span className="mt-3 block border-t border-dashed border-muted pt-2 text-[14px]">Illustrative workflow</span>
+            </span>
+          </Link>
+        </article>
 
-        <h3 className="mt-14 font-mono text-[12px] tracking-[0.02em] text-muted uppercase">Built independently</h3>
-        <ol className="mt-3 border-t border-line">
-          {projects.map((p, i) => (
-            <li key={p.slug} className="border-b border-line">
-              <a
-                ref={(el) => {
-                  rowRefs.current[i] = el;
-                }}
-                href={`#work/${p.slug}`}
-                onClick={(e) => openAt(i, e)}
-                onPointerMove={onMove(i)}
-                onPointerLeave={() => setHover(null)}
-                aria-haspopup="dialog"
-                className={ROW}
-              >
-                <span className={NUM}>{num(cases.length + i + 1)}</span>
-                <span className={TITLE}>{p.name}</span>
-                <span className={TEXT}>
-                  <span className="mt-2 block max-w-[62ch] text-[16px] text-muted md:mt-3 md:text-[18px]">{p.line}</span>
-                  {p.label && <span className="label mt-2 block text-muted">{p.label}</span>}
-                </span>
-                <span
-                  data-thumb
-                  className={`${THUMB} bg-card transition-opacity duration-[160ms] ${hover === i && open === null ? "md:opacity-0" : ""}`}
-                >
-                  <Image src={p.shot} alt="" fill sizes="136px" className="object-cover object-top" />
-                </span>
-                {/* The preview grows out of this row's thumbnail slot; the text column stops short of it. */}
-                {hover === i && open === null && (
-                  <span
-                    aria-hidden
-                    className="work-preview pointer-events-none absolute top-1/2 right-7 z-10 hidden aspect-[16/10] w-[280px] -translate-y-1/2 -rotate-2 overflow-hidden border border-line bg-card shadow-[0_18px_40px_-14px_rgba(14,42,71,0.35)] md:block"
-                  >
-                    <Image src={p.shot} alt="" fill sizes="280px" className="object-cover object-top" />
-                  </span>
-                )}
-              </a>
-            </li>
-          ))}
-        </ol>
+        <div className="grid md:grid-cols-2 md:divide-x md:divide-line">
+          <button type="button" aria-haspopup="dialog" onClick={(e) => openCase(evalCase.slug, e.currentTarget)}
+            aria-labelledby="eval-feature-title eval-feature-action"
+            className="group flex flex-col items-start border-b border-line py-6 text-left hover:bg-blue/35 md:p-5 md:py-8">
+            <span id="eval-feature-title" className="display text-[32px]">Evaluating the agent’s decisions</span>
+            <span className="mt-2 text-[15px] font-medium">Revspot.ai</span>
+            <span className="mt-2 max-w-[48ch] text-[16px] text-muted">I wrote checks for what each skill decided and produced, then revised the skills that failed.</span>
+            <span id="eval-feature-action" className="mt-4 inline-flex items-center gap-3 text-[16px]"><span className="ink-link">Read the eval case</span><WorkArrow /></span>
+          </button>
+          <a
+            ref={(el) => { rowRefs.current[preflightIndex] = el; }}
+            href={`#work/${preflight.slug}`}
+            onClick={(e) => openAt(preflightIndex, e)}
+            aria-haspopup="dialog"
+            aria-labelledby="preflight-title preflight-action"
+            className="group grid content-start gap-4 border-b border-line py-6 text-left hover:bg-blue/35 md:p-5 md:py-8"
+          >
+            <span data-thumb className="relative aspect-[2/1] overflow-hidden border border-line bg-card">
+              <Image src={preflight.shot} alt="" fill sizes="(min-width: 768px) 40vw, 85vw" className="object-cover object-top" />
+            </span>
+            <span>
+              <span id="preflight-title" className="display block text-[32px]">{preflight.name}</span>
+              <span className="mt-2 block text-[15px] font-medium">{preflight.label}</span>
+              <span className="mt-2 block text-[16px] text-muted">Flags intended searches that a proposed negative keyword could block.</span>
+              <span id="preflight-action" className="mt-4 inline-flex items-center gap-3 text-[16px]"><span className="ink-link">See the project</span><WorkArrow /></span>
+            </span>
+          </a>
+        </div>
+
+        <h3 className="display mt-10 text-[34px] md:mt-14 md:text-[42px]">More work</h3>
+        <div className="mt-5 grid gap-6 md:grid-cols-2 md:gap-10">
+          <div>
+            <h4 className="mb-2 text-[15px] font-medium">At Revspot.ai</h4>
+            <ul className="border-t border-line">
+              {remainingCases.map((c) => (
+                <li key={c.slug}>
+                  <button type="button" className={row} aria-haspopup="dialog" onClick={(e) => openCase(c.slug, e.currentTarget)}>
+                    <span>{c.title}</span><WorkArrow />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4 className="mb-2 text-[15px] font-medium">Independent projects</h4>
+            <ul className="border-t border-line">
+              {projects.map((project, i) => i !== preflightIndex && (
+                <li key={project.slug}>
+                  <a ref={(el) => { rowRefs.current[i] = el; }} className={row} href={`#work/${project.slug}`}
+                    aria-haspopup="dialog" onClick={(e) => openAt(i, e)}>
+                    <span>{project.name}</span><WorkArrow />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
 
       <Viewer index={open} onIndex={onIndex} onClose={close} vtName={VT} />

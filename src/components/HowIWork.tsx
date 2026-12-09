@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { cases, openCase, stages, type Stage } from "@/lib/content";
+import { cases, growthCasePath, openCase, stages, type Stage } from "@/lib/content";
 import { LOOP, LOOP_EVENT, LOOP_VB, stopAngle } from "@/lib/flight";
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -9,7 +10,6 @@ const C = 2 * Math.PI * LOOP.r;
 // Circle path that starts at Discover and runs clockwise, so a dash offset draws the travelled arc.
 const CIRCLE = `M ${LOOP.cx} ${LOOP.cy - LOOP.r} A ${LOOP.r} ${LOOP.r} 0 1 1 ${LOOP.cx} ${LOOP.cy + LOOP.r} A ${LOOP.r} ${LOOP.r} 0 1 1 ${LOOP.cx} ${LOOP.cy - LOOP.r}`;
 const LABEL_GAP = 46; // labels sit this far outside the circle, clear of the plane
-const num = (n: number) => String(n).padStart(2, "0");
 
 /** The circle's stage labels, in artboard units. */
 function labelAt(i: number) {
@@ -22,34 +22,24 @@ function labelAt(i: number) {
   } as const;
 }
 
-function StageText({ s, i, inList }: { s: Stage; i: number; inList?: boolean }) {
+function StageText({ s, i }: { s: Stage; i: number }) {
   const c = s.caseSlug ? cases.find((x) => x.slug === s.caseSlug) : undefined;
   return (
     <>
-      {inList ? (
-        <p className="label text-muted">{s.sub}</p>
-      ) : (
-        <>
-          <p className="label text-muted">
-            {num(i + 1)} / {num(stages.length)}
-          </p>
-          <p className="label mt-3">
-            {s.name} · {s.sub}
-          </p>
-        </>
-      )}
-      <h3 className="display mt-4 text-[34px] leading-[1.06] md:max-w-[460px] md:text-[42px]" style={{ textWrap: "wrap" }}>
-        {s.headline}
-      </h3>
+      <h3 className="display text-[34px] leading-[1.06] md:text-[42px]">{s.name}</h3>
       <p className="mt-4 text-[16px] md:text-[18px]">{s.sentence}</p>
-      {c ? (
+      {c?.slug === "agent-skills" ? (
+        <Link href={growthCasePath} className="ink-link mt-3 inline-flex min-h-11 items-center text-[16px] md:text-[17px]">
+          Read the growth-agent case study
+        </Link>
+      ) : c ? (
         <button
           type="button"
           onClick={(e) => openCase(c.slug, e.currentTarget)}
           aria-haspopup="dialog"
-          className="ink-link mt-3 inline-flex min-h-11 items-center text-left text-[16px] md:text-[17px]"
+          className="ink-link relative mt-3 inline-flex min-h-11 items-center text-left text-[16px] md:text-[17px]"
         >
-          Read the case: {c.title}
+          Read the case<span className="sr-only">: {c.title}</span>
         </button>
       ) : (
         <p className="mt-4 text-[16px] text-muted">{s.note}</p>
@@ -143,7 +133,7 @@ export default function HowIWork() {
                 key={s.id}
                 data-loop-block
                 aria-current={i === active ? "step" : undefined}
-                className="flex min-h-[60vh] flex-col justify-center"
+                className="flex min-h-[44vh] flex-col justify-center"
               >
                 <StageText s={s} i={i} />
               </li>
@@ -177,7 +167,7 @@ export default function HowIWork() {
             </svg>
             <ol>
               {stages.map((s, i) => (
-                <li key={s.id} data-stop aria-current={i === active ? "step" : undefined} className="relative pb-12 last:pb-0">
+                <li key={s.id} data-stop aria-current={i === active ? "step" : undefined} className="relative pb-7 last:pb-0">
                   {/* Progress is the marigold dot and the plane; the text stays at full contrast. */}
                   <span
                     aria-hidden
@@ -185,9 +175,8 @@ export default function HowIWork() {
                       i === active ? "border-marigold bg-marigold" : "border-navy bg-paper"
                     }`}
                   />
-                  <p className="display text-[34px] leading-none">{s.name}</p>
                   <div className="mt-2">
-                    <StageText s={s} i={i} inList />
+                    <StageText s={s} i={i} />
                   </div>
                 </li>
               ))}

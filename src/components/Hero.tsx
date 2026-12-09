@@ -23,13 +23,13 @@ export default function Hero() {
     >
       <div
         data-hero-field
-        className="relative flex min-h-svh flex-col overflow-hidden bg-blue md:absolute md:inset-0 md:block md:min-h-0"
+        className="relative flex min-h-[88svh] flex-col overflow-hidden bg-blue md:absolute md:inset-0 md:block md:min-h-0"
         style={{ clipPath: "inset(0% 0% 0% 0%)" }}
       >
         {/* Desktop: the art fills the field behind the copy. Mobile: it sits below the CTA. */}
         <picture
           data-hero-art
-          className="relative order-last block min-h-[260px] flex-1 origin-top-right overflow-hidden md:absolute md:inset-0 md:min-h-0"
+          className="relative order-last block min-h-[235px] flex-1 origin-top-right overflow-hidden md:absolute md:inset-0 md:min-h-0"
         >
           <source media="(min-width: 768px)" srcSet={desktopSet} sizes="100vw" />
           <source srcSet={mobileSet} sizes="100vw" />

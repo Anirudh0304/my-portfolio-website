@@ -9,6 +9,8 @@ export const links = {
   githubLabel: "github.com/Anirudh0304",
 };
 
+export const growthCasePath = "/work/agent-skills";
+
 export const hero = {
   first: "Konduri",
   last: "Anirudh",
@@ -103,8 +105,7 @@ export const stages: Stage[] = [
     sub: "Where every case starts",
     headline: "Start close to the problem.",
     sentence:
-      "I talk to the people involved, look at the raw data, and write down what I don't know yet. Only then do I propose anything.",
-    note: "Every case here begins with this step, so it doesn't get a case of its own.",
+      "I talk to the people involved and look at the raw data before proposing a solution.",
   },
   {
     id: "scope",
@@ -112,7 +113,7 @@ export const stages: Stage[] = [
     sub: "Decide what to build",
     headline: "Turn a fuzzy ask into something buildable.",
     sentence:
-      "I ran discovery on how a growth product organizes campaigns, qualifies leads, and handles project setup. Then I prototyped each idea in React and Next.",
+      "I use prototypes to make open product decisions concrete enough to discuss.",
     caseSlug: "discovery-prototypes",
   },
   {
@@ -121,7 +122,7 @@ export const stages: Stage[] = [
     sub: "Make it real enough to test",
     headline: "Design the skills an AI agent works with.",
     sentence:
-      "I worked on an AI growth agent. I designed the skills it uses to plan and run ad campaigns, and helped implement them.",
+      "I define the job a skill needs to do and what a good output should look like.",
     caseSlug: "agent-skills",
   },
   {
@@ -130,7 +131,7 @@ export const stages: Stage[] = [
     sub: "Prove it works",
     headline: "Write the evals, then fix the skill until it passes.",
     sentence:
-      "For each skill, I wrote evals that check whether it makes the right decisions and produces the right output. When a skill failed, I changed the skill and ran the evals again.",
+      "I check decisions and outputs separately so a plausible answer can’t hide a wrong call.",
     caseSlug: "agent-evals",
   },
   {
@@ -139,7 +140,7 @@ export const stages: Stage[] = [
     sub: "Get it out, correctly",
     headline: "Google Ads, released with care.",
     sentence:
-      "I introduced Google Ads to the product. Before a release, I write acceptance criteria, then run UAT and release testing against them.",
+      "I turn acceptance criteria into checks the team can run before release.",
     caseSlug: "google-ads",
   },
 ];
@@ -167,16 +168,16 @@ export const cases: Case[] = [
     stage: "Build",
     kicker: "Build · Make it real enough to test",
     title: "Skills for an AI growth agent",
-    subtitle: stageOf("build").headline,
-    line: stageOf("build").sentence,
+    subtitle: "Defining and testing individual skills for campaign planning and execution.",
+    line: "I designed the agent’s campaign skills and helped implement them. Each skill had a specific goal and criteria for a good output.",
     chips: [],
     rows: {
-      problem: "An AI agent is only as good as the jobs you give it and how clearly you define each one.",
-      role: "I designed the skills it uses to plan and run ad campaigns, and helped implement them.",
+      problem: "Campaign planning and execution involve different decisions. A plausible final response can make it hard to tell which part of the workflow made the wrong call.",
+      role: "As an Associate Product Manager at Revspot.ai, I designed the campaign skills, helped implement them, and wrote evaluations for their decisions and outputs.",
       decision:
-        "I broke the agent's work into skills, each with a clear goal and a clear idea of what a good result looks like.",
+        "I split the workflow into skills with distinct goals and defined what each should return. When an evaluation failed, I revised the relevant skill and ran the checks again.",
       tradeoff: "",
-      result: "Each skill became something we could build, test, and improve on its own.",
+      result: "The team could build and check each skill independently. A failed evaluation gave us a specific part of the workflow to revisit.",
       artifact: "",
     },
   },
@@ -186,7 +187,7 @@ export const cases: Case[] = [
     kicker: "Evaluate · Prove it works",
     title: "Evals for an agent's skills",
     subtitle: stageOf("evaluate").headline,
-    line: stageOf("evaluate").sentence,
+    line: "I wrote evaluations for each skill’s decisions and outputs.",
     chips: ["Role: skill design and evals", "Revspot.ai, 2026", "AI growth agent"],
     rows: {
       problem: "An agent can look right in a demo and still make the wrong call in a real case.",
@@ -204,7 +205,7 @@ export const cases: Case[] = [
     kicker: "Ship · Get it out, correctly",
     title: "Google Ads, plus UAT and release testing",
     subtitle: stageOf("ship").headline,
-    line: stageOf("ship").sentence,
+    line: "I introduced Google Ads and ran release checks against acceptance criteria.",
     chips: [],
     rows: {
       problem: "A new ad platform touches many parts of a product at once, so a lot can break.",
@@ -222,7 +223,7 @@ export const cases: Case[] = [
     kicker: "Scope · Decide what to build",
     title: "Discovery and prototypes for a growth product",
     subtitle: stageOf("scope").headline,
-    line: stageOf("scope").sentence,
+    line: "I ran discovery and prototyped campaign organization, lead qualification, and project setup.",
     chips: [],
     rows: {
       problem:

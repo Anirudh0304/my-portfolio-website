@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CASE_EVENT, cases } from "@/lib/content";
+import { CASE_EVENT, cases, growthCasePath } from "@/lib/content";
+
+const dialogCases = cases.filter((item) => item.slug !== "agent-skills");
 
 const ROWS = [
   ["problem", "Problem"],
@@ -22,7 +25,7 @@ export default function CaseDialog() {
   useEffect(() => {
     const onOpen = (e: Event) => {
       const { slug, from: el } = (e as CustomEvent<{ slug: string; from: HTMLElement | null }>).detail;
-      const i = cases.findIndex((c) => c.slug === slug);
+      const i = dialogCases.findIndex((c) => c.slug === slug);
       if (i < 0) return;
       from.current = el ?? (document.activeElement as HTMLElement | null);
       setIndex(i);
@@ -49,10 +52,15 @@ export default function CaseDialog() {
     from.current = null;
     requestAnimationFrame(() => el?.focus({ preventScroll: true }));
   };
-  const go = (step: number) => setIndex((i) => (i === null ? i : (i + step + cases.length) % cases.length));
+  const title = useRef<HTMLHeadingElement>(null);
+  const go = (step: number) => {
+    setIndex((i) => (i === null ? i : (i + step + dialogCases.length) % dialogCases.length));
+    ref.current?.scrollTo(0, 0);
+    title.current?.focus({ preventScroll: true });
+  };
 
-  const c = index !== null ? cases[index] : null;
-  const next = index !== null ? cases[(index + 1) % cases.length] : null;
+  const c = index !== null ? dialogCases[index] : null;
+  const next = index !== null ? dialogCases[(index + 1) % dialogCases.length] : null;
 
   return (
     <dialog
@@ -77,7 +85,7 @@ export default function CaseDialog() {
           <div className="flex items-start justify-between gap-6">
             <div>
               <p className="label text-muted">{c.kicker}</p>
-              <h3 id="case-title" className="display mt-2 text-[32px] leading-[1.05] md:text-[40px]">
+              <h3 id="case-title" ref={title} tabIndex={-1} className="display mt-2 text-[32px] leading-[1.05] md:text-[40px]">
                 {c.title}
               </h3>
               <p className="mt-2 text-[16px] text-muted">{c.subtitle}</p>
@@ -110,9 +118,14 @@ export default function CaseDialog() {
               </div>
             ))}
           </dl>
+          {c.slug === "agent-evals" && (
+            <Link href={growthCasePath} className="ink-link mt-3 inline-flex min-h-11 items-center text-[16px]">
+              Read the growth-agent case study
+            </Link>
+          )}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <p className="label text-muted">
-              {num(index! + 1)} / {num(cases.length)} · ← → to move between cases
+              {num(index! + 1)} / {num(dialogCases.length)} · ← → to move between cases
             </p>
             <button type="button" onClick={() => go(1)} className="ink-link inline-flex min-h-11 items-center text-left text-[16px]">
               Next case: {next.title} →

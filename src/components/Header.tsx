@@ -138,7 +138,7 @@ export default function Header() {
               key={n.id}
               href={`#${n.id}`}
               aria-current={current === n.id ? "location" : undefined}
-              className={`underline-offset-[6px] transition-[text-decoration-color] duration-[180ms] hover:underline ${
+              className={`inline-flex min-h-11 items-center underline-offset-[6px] transition-[text-decoration-color] duration-[180ms] hover:underline ${
                 current === n.id ? "underline decoration-marigold decoration-2" : "decoration-navy"
               }`}
             >

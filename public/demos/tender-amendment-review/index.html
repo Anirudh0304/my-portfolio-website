@@ -6,6 +6,15 @@
   <meta name="theme-color" content="#102d40">
   <title>Tender Amendment Review: interactive workbench</title>
   <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Compare public UK tender notices and see which sample bid approvals might need review.">
+  <link rel="canonical" href="https://kondurianirudh.netlify.app/demos/tender-amendment-review/index.html">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tender Amendment Review">
+  <meta property="og:description" content="Compare public UK tender notices and see which sample bid approvals might need review.">
+  <meta property="og:url" content="https://kondurianirudh.netlify.app/demos/tender-amendment-review/index.html">
+  <meta property="og:image" content="https://kondurianirudh.netlify.app/shots/tender-amendment-review.png">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <header class="topbar">
@@ -34,9 +43,9 @@
     </section>
 
     <section class="release-strip" aria-label="Selected releases">
-      <div class="release-side"><span class="release-label">Previous notice</span><a id="previous-link" target="_blank" rel="noreferrer"></a><time id="previous-time"></time></div>
+      <div class="release-side"><span class="release-label">Previous notice</span><a id="previous-link" target="_blank" rel="noopener noreferrer">Previous notice source</a><time id="previous-time"></time></div>
       <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
-      <div class="release-side"><span class="release-label">Updated notice</span><a id="updated-link" target="_blank" rel="noreferrer"></a><time id="updated-time"></time></div>
+      <div class="release-side"><span class="release-label">Updated notice</span><a id="updated-link" target="_blank" rel="noopener noreferrer">Updated notice source</a><time id="updated-time"></time></div>
     </section>
 
     <section class="ledger-section" aria-labelledby="changes-heading">
@@ -70,7 +79,7 @@
         <h2 id="access-heading">Buyer pack access</h2>
         <p class="access-state"><span class="access-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 20 7v5.5c0 4.1-3.4 7.2-8 8.5-4.6-1.3-8-4.4-8-8.5V7zM12 8v5m0 3h.01"/></svg></span><strong>Not verified</strong></p>
         <p>A notice link or supplier portal does not confirm that the bid pack was downloaded or that its contents are unchanged.</p>
-        <a id="pack-link" class="pack-link" target="_blank" rel="noreferrer" hidden>Open listed supplier portal <span aria-hidden="true">↗</span></a>
+        <a id="pack-link" class="pack-link" target="_blank" rel="noopener noreferrer" hidden>Open listed supplier portal <span aria-hidden="true">↗</span></a>
         <p class="access-footnote">This demo compares notice records only. It does not fetch external pages or documents.</p>
       </aside>
     </section>

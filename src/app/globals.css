@@ -154,8 +154,8 @@ dialog.viewer :focus-visible {
   }
   .loop-grid {
     display: grid;
-    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
-    gap: 4rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
   }
 }
 @media (max-width: 767px) {
@@ -191,16 +191,6 @@ dialog.viewer :focus-visible {
 .js [data-rise] {
   animation: rise 240ms ease-out both;
 }
-/* Work: the hovered row's preview grows out of its thumbnail slot. */
-@keyframes preview-in {
-  from {
-    opacity: 0;
-  }
-}
-.work-preview {
-  animation: preview-in 160ms ease-out both;
-}
-
 /* Project viewer */
 dialog.viewer {
   position: fixed;

@@ -25,8 +25,6 @@ export default function Viewer({
   const isOpen = index !== null;
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [touch, setTouch] = useState(false);
-  useEffect(() => setTouch(matchMedia("(hover: none) and (pointer: coarse)").matches), []);
 
   // Map Embla's scroll progress onto the 3D neighbour transforms.
   const tween = useCallback((api: EmblaCarouselType) => {
@@ -238,7 +236,10 @@ export default function Viewer({
           </div>
         </div>
 
-        <p className="label pb-6 text-center text-paper/75">{touch ? "Swipe" : "Drag or use arrow keys"}</p>
+        <p className="label pb-6 text-center text-paper/75">
+          <span className="hidden [@media(hover:none)_and_(pointer:coarse)]:inline">Swipe</span>
+          <span className="[@media(hover:none)_and_(pointer:coarse)]:hidden">Drag or use arrow keys</span>
+        </p>
       </div>
     </dialog>
   );
