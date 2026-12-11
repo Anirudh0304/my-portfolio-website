@@ -91,7 +91,7 @@ export default function DecisionEvalWalkthrough() {
         <section className="mt-6 border-t border-dashed border-muted pt-4" aria-labelledby="decision-eval-rerun">
           <h3 ref={rerunTitle} tabIndex={-1} id="decision-eval-rerun" className="display text-[30px]">What the revision needs to pass</h3>
           <p className="mt-2 text-[16px]">Run the original failure again, then check a valid request to catch an overcorrection.</p>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
+          <ul className="eval-rerun-track mt-3 divide-y divide-line border-y border-line">
             {reruns.map((item) => (
               <li key={item.input} className="py-3 text-[16px]">
                 <h4 className="font-medium">{item.input}</h4>

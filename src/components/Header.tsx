@@ -23,6 +23,14 @@ const OWNER: Record<string, string> = {
   contact: "contact",
 };
 
+function ResumeLink() {
+  return (
+    <a href="/resume.pdf" download="Konduri-Anirudh-Resume.pdf" className="ink-link inline-flex min-h-11 items-center text-[15px]">
+      Résumé<span className="sr-only"> (PDF)</span>
+    </a>
+  );
+}
+
 export default function Header() {
   const [current, setCurrent] = useState<string | null>(null);
   const [tone, setTone] = useState<"blue" | "paper">("blue");
@@ -145,17 +153,21 @@ export default function Header() {
               {n.label}
             </a>
           ))}
+          <ResumeLink />
         </nav>
-        <button
-          ref={menuBtn}
-          type="button"
-          className="-mr-3 min-h-11 px-3 text-[17px] md:hidden"
-          aria-expanded={menu}
-          aria-controls="mobile-menu"
-          onClick={() => setMenu((m) => !m)}
-        >
-          {menu ? "Close" : "Menu"}
-        </button>
+        <div className="flex items-center gap-4 md:hidden">
+          <ResumeLink />
+          <button
+            ref={menuBtn}
+            type="button"
+            className="-mr-3 min-h-11 px-3 text-[17px]"
+            aria-expanded={menu}
+            aria-controls="mobile-menu"
+            onClick={() => setMenu((m) => !m)}
+          >
+            {menu ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
       <div
         id="mobile-menu"

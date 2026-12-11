@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { cases, conversionCasePath, evalsCasePath, growthCasePath, openCase, preflightCasePath, projects, workCaseId } from "@/lib/content";
+import { markCaseDeparture } from "./CaseFlightTrail";
 import Viewer from "./Viewer";
 
 const VT = "work-shot";
@@ -62,7 +63,7 @@ const row = "group flex min-h-12 w-full items-center justify-between gap-4 borde
 
 function WorkArrow() {
   return (
-    <svg aria-hidden width="20" height="16" viewBox="0 0 20 16" className="shrink-0 transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1">
+    <svg aria-hidden width="20" height="16" viewBox="0 0 20 16" className="shrink-0 transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1 group-active:translate-x-2">
       <path d="M1 8h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
@@ -175,6 +176,11 @@ export default function Work() {
                   id={workCaseId(study.path)}
                   ref={projectIndex < 0 ? undefined : (el) => { rowRefs.current[projectIndex] = el; }}
                   href={study.path}
+                  onClick={(event) => {
+                    if (event.defaultPrevented || event.detail === 0 || event.button !== 0 ||
+                        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                    markCaseDeparture(study.path);
+                  }}
                   className="group flex h-full flex-col gap-4 py-5 text-left transition-colors hover:bg-blue/35 focus-visible:bg-blue/35 md:p-6"
                 >
                   <span>

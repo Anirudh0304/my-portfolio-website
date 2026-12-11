@@ -57,8 +57,8 @@ export default function ConversionTriageWalkthrough() {
             <tr key={day.date}>
               <th scope="row" className="py-2 text-left font-normal">{day.date}</th>
               <td className="px-1 py-2 text-right">{day.analytics}</td>
-              <td className="py-2 pl-1 text-right">
-                {i === 1 && !complete ? <strong>Missing row</strong> : day.ads}
+              <td className={`py-2 pl-1 text-right ${i === 1 && complete ? "restored-ads-cell" : ""}`}>
+                {i === 1 && !complete ? <strong>Missing row</strong> : <span className="relative">{day.ads}</span>}
               </td>
             </tr>
           ))}

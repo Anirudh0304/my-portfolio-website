@@ -241,3 +241,75 @@ dialog.case-dialog::backdrop {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Keep the restored value readable at once. The tint only points to what changed. */
+.restored-ads-cell {
+  position: relative;
+  isolation: isolate;
+  background: var(--blue);
+  font-weight: 500;
+}
+
+.restored-ads-cell::before {
+  position: absolute;
+  inset: 0;
+  background: rgb(117 152 180 / 0.24);
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.eval-rerun-track {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.eval-rerun-track::before {
+  position: absolute;
+  top: 0;
+  bottom: 1rem;
+  left: 0.25rem;
+  border-left: 1px dashed var(--muted);
+  transform-origin: top;
+  content: "";
+}
+
+.eval-rerun-track > li {
+  position: relative;
+}
+
+.eval-rerun-track > li::before {
+  position: absolute;
+  top: 1.45rem;
+  left: -1rem;
+  width: 0.75rem;
+  border-top: 1px dashed var(--muted);
+  transform-origin: left;
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .restored-ads-cell::before {
+    animation: restored-ads-tint 180ms var(--ease);
+  }
+
+  .eval-rerun-track::before {
+    animation: eval-trace-down 220ms var(--ease);
+  }
+
+  .eval-rerun-track > li::before {
+    animation: eval-trace-across 220ms var(--ease);
+  }
+}
+
+@keyframes restored-ads-tint {
+  from { opacity: 1; }
+}
+
+@keyframes eval-trace-down {
+  from { transform: scaleY(0); }
+}
+
+@keyframes eval-trace-across {
+  from { transform: scaleX(0); }
+}

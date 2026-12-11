@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { workCaseId } from "@/lib/content";
 import { caseArticleSchema, type CaseSearchDetails } from "@/lib/seo";
+import CaseFlightTrail from "./CaseFlightTrail";
 import JsonLd from "./JsonLd";
 import CopyCaseLink from "./CopyCaseLink";
 
@@ -30,6 +31,7 @@ export default function CaseStudyPage({ search, byline, summary, walkthroughHref
           <header className="border-b border-line bg-blue">
             <div className="mx-auto grid max-w-[76rem] items-center gap-4 px-[var(--edge)] pb-8 pt-7 sm:grid-cols-[minmax(0,1fr)_minmax(7rem,25%)] md:gap-8 md:pb-14 md:pt-12">
               <div>
+                <CaseFlightTrail path={search.path} />
                 <h1 id="case-study-title" className="display max-w-[15ch] text-[clamp(3.1rem,7vw,6rem)]">{search.title}</h1>
                 <p className="mt-3 text-[16px] font-medium">{byline}</p>
                 <p className="mt-4 max-w-[53ch] text-[18px]">{summary}</p>
