@@ -63,13 +63,13 @@ export default function Header() {
       const line = 88;
       let cur: string | null = null;
       let t: "blue" | "paper" = "paper";
-      document.querySelectorAll<HTMLElement>("[data-section]").forEach((el) => {
+      for (const el of document.querySelectorAll<HTMLElement>("[data-section]")) {
         const r = el.getBoundingClientRect();
         if (r.top <= line && r.bottom > line) {
           cur = OWNER[el.id] ?? null;
           t = (el.dataset.tone as "blue" | "paper") ?? "paper";
         }
-      });
+      }
       // The hero's blue field recedes with a clip; read its live bottom edge.
       const field = document.querySelector<HTMLElement>("[data-hero-field]");
       if (field) {
@@ -77,7 +77,11 @@ export default function Header() {
         const clip = getComputedStyle(field).clipPath;
         const m = /inset\(\s*0(?:px|%)?\s+0(?:px|%)?\s+([\d.]+)%/.exec(clip);
         const bottom = fr.bottom - (m ? (parseFloat(m[1]) / 100) * fr.height : 0);
-        if (bottom > line / 2) t = "blue";
+        // Use a solid paper header once the hero no longer covers it. Otherwise the
+        // Work rail shows through the wordmark while crossing the edge of the hero.
+        const headerHeight = headerRef.current?.offsetHeight ?? line;
+        if (fr.top <= 0 && bottom >= headerHeight) t = "blue";
+        else if (t === "blue" && cur !== "contact") t = "paper";
       }
       setCurrent(lock ?? cur);
       setTone(t);
@@ -131,7 +135,7 @@ export default function Header() {
   return (
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-[180ms] ${
+      className={`fixed inset-x-0 top-0 z-40 ${
         tone === "blue" && !menu ? "bg-transparent" : "bg-paper"
       }`}
     >

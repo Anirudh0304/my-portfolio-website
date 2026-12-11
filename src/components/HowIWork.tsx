@@ -75,7 +75,7 @@ export default function HowIWork() {
 
       {/* Wide screens with motion: the circle stays put while the stages scroll past it. */}
       <div className="loop-stage pt-[72px] pr-[var(--edge)] pb-[112px] pl-[var(--col)]">
-        <h2 data-reveal className="display text-[100px]">
+        <h2 data-loop-heading data-reveal className="display w-fit text-[100px]">
           How I work
         </h2>
         <div className="grid grid-cols-[minmax(0,1fr)_480px] gap-10">

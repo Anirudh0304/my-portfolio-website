@@ -124,6 +124,7 @@ export default function Flight() {
         const ink = (k: string) => hero.querySelector<SVGPathElement>(`[data-intro-path="${k}"]`)!;
         const inkMask = (k: string) => hero.querySelector<SVGPathElement>(`[data-intro-mask="${k}"]`)!;
         const circleSvg = document.querySelector<SVGSVGElement>("[data-loop-circle]");
+        const loopHeading = document.querySelector<HTMLElement>("[data-loop-heading]");
         const loopFlow = document.querySelector<HTMLElement>(".loop-flow");
         const contact = document.getElementById("contact")!;
         const contactPath = contact.querySelector<SVGPathElement>("[data-contact-path]")!;
@@ -234,6 +235,7 @@ export default function Flight() {
         // Art pixels to screen (page top) and to the picture's own box (where the ink is drawn).
         let toArt = (x: number, y: number): [number, number] => [x, y];
         let toLocal = (x: number, y: number): [number, number] => [x, y];
+        let headingBottom = 0;
         let blockMid: number[] = []; // page y of each stage block's middle, when the circle shows
         let journeyStops: number[] = [];
         let journeyEls: HTMLElement[] = [];
@@ -246,6 +248,7 @@ export default function Flight() {
           R = desktop ? 0.08 * vw : 20;
           X = desktop ? R - Math.min(70, Math.max(0, R - 40)) : R;
           G = 0.36 * vh;
+          headingBottom = loopHeading ? pageY(loopHeading) + loopHeading.offsetHeight : 0;
 
           // Hero: map the printed art (cover box) onto the screen. The cut-out sits over its plane.
           const fw = art.offsetWidth || vw;
@@ -407,10 +410,23 @@ export default function Flight() {
               const rail = { x: X, y: G };
               let pt: { x: number; y: number; angle: number };
               if (mid < first) {
-                const t = smooth(0, 1, (mid - (first - inSpan)) / inSpan);
+                const progress = clamp((mid - (first - inSpan)) / inSpan);
                 const d = at(stopAngle(0));
-                pt = cubic(rail, { x: X, y: G + 0.3 * (d.y - G) }, { x: d.x - 170 * k, y: d.y }, d, t);
-                p.scale = lerp(size, circle, t);
+                // Stay in the left gutter until the full plane can cross below the heading.
+                const underHeading = Math.max(d.y, headingBottom - scroll + BASE * size * Math.SQRT1_2 + 8);
+                const turn = 0.45;
+                if (progress < turn) {
+                  pt = { x: X, y: lerp(G, underHeading, smooth(0, turn, progress)), angle: 90 };
+                } else {
+                  pt = cubic(
+                    { x: X, y: underHeading },
+                    { x: X, y: underHeading + 24 },
+                    { x: d.x - 150 * k, y: d.y },
+                    d,
+                    smooth(turn, 1, progress),
+                  );
+                }
+                p.scale = lerp(size, circle, smooth(0, 1, progress));
               } else if (mid <= lastMid) {
                 let i = 0;
                 while (i < blockMid.length - 2 && mid > blockMid[i + 1]) i++;
@@ -427,7 +443,10 @@ export default function Flight() {
                 p.scale = lerp(circle, size, t);
               }
               p.x = pt.x;
-              p.y = pt.y;
+              // Keep the rotated plane (including its shadow) below the heading as the
+              // sticky orbit rises into position. The plane can still use the rail gutter.
+              const clearance = BASE * p.scale * Math.SQRT1_2 + 8;
+              p.y = pt.x > X + 1 ? Math.max(pt.y, headingBottom - scroll + clearance) : pt.y;
               p.angle = pt.angle;
               return p;
             }

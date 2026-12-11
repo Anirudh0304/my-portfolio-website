@@ -6,6 +6,8 @@ import { flushSync } from "react-dom";
 import { cases, conversionCasePath, evalsCasePath, growthCasePath, openCase, preflightCasePath, projects, workCaseId } from "@/lib/content";
 import { markCaseDeparture } from "./CaseFlightTrail";
 import Viewer from "./Viewer";
+import CaseArtifact from "./CaseArtifact";
+import { caseArtifacts } from "@/lib/case-artifacts";
 
 const VT = "work-shot";
 const [growthCase, , ...remainingCases] = cases;
@@ -15,44 +17,28 @@ const caseStudies = [
     title: growthCase.title,
     context: "Revspot.ai",
     decision: "Split campaign work into skills with a clear job, expected output, and check.",
-    previewTitle: "Campaign-planning skill brief",
-    preview: [
-      ["Goal", "Propose a plan for review"],
-      ["Acceptance check", "Proposed spend ≤ 500"],
-    ],
+    shortTitle: "Agent skills",
   },
   {
     path: evalsCasePath,
     title: "Evaluating the agent’s decisions",
     context: "Revspot.ai",
     decision: "Check the choice of action separately from the quality of the response.",
-    previewTitle: "Ambiguous campaign request",
-    preview: [
-      ["First output", "Chooses a campaign"],
-      ["Revised output", "Asks which campaign"],
-    ],
+    shortTitle: "Agent evaluations",
   },
   {
     path: preflightCasePath,
     title: "Negative Keyword Preflight",
     context: "Independent prototype",
     decision: "Pause an edit when it introduces a conflict on a must-keep search.",
-    previewTitle: "Conflict report",
-    preview: [
-      ["New conflict", "Must-keep search"],
-      ["Existing conflict", "Free-trial phrase"],
-    ],
+    shortTitle: "Keyword preflight",
   },
   {
     path: conversionCasePath,
     title: "Conversion Discrepancy Triage",
     context: "Independent prototype",
     decision: "Withhold the conversion gap until both reports cover every shared day.",
-    previewTitle: "Report coverage",
-    preview: [
-      ["Incomplete export", "Ads: 2 of 3 days"],
-      ["Corrected export", "56 vs. 55 conversions"],
-    ],
+    shortTitle: "Conversion triage",
   },
 ];
 const caseProjectPaths = new Map([
@@ -67,6 +53,12 @@ function WorkArrow() {
       <path d="M1 8h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
+}
+
+function focusWorkCard(id: string) {
+  const card = document.getElementById(id);
+  card?.scrollIntoView({ block: "start", behavior: "instant" });
+  card?.focus({ preventScroll: true });
 }
 
 export default function Work() {
@@ -135,11 +127,7 @@ export default function Work() {
       cancelAnimationFrame(frame);
       const id = location.hash.slice(1);
       if (!caseStudies.some(({ path }) => workCaseId(path) === id)) return;
-      frame = requestAnimationFrame(() => {
-        const card = document.getElementById(id);
-        card?.scrollIntoView({ block: "start", behavior: "instant" });
-        card?.focus({ preventScroll: true });
-      });
+      frame = requestAnimationFrame(() => focusWorkCard(id));
     };
     focusCase();
     window.addEventListener("hashchange", focusCase);
@@ -167,9 +155,33 @@ export default function Work() {
         </h2>
 
         <h3 id="selected-cases" className="display mt-5 text-[30px] md:text-[36px]">Detailed case studies</h3>
+        <nav aria-label="Jump to a case study" className="mt-3 border-y border-line md:hidden">
+          <ul className="grid grid-cols-2">
+            {caseStudies.map((study) => {
+              const id = workCaseId(study.path);
+              return (
+                <li key={id} className="border-line odd:border-r [&:nth-child(n+3)]:border-t">
+                  <a
+                    href={`#${id}`}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                      event.preventDefault();
+                      if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+                      focusWorkCard(id);
+                    }}
+                    className="ink-link flex min-h-11 items-center px-2 py-2 text-[14px]"
+                  >
+                    {study.shortTitle}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
         <ul aria-labelledby="selected-cases" className="mt-4 grid border-t border-line md:grid-cols-2">
           {caseStudies.map((study) => {
             const projectIndex = projects.findIndex((project) => caseProjectPaths.get(project.slug) === study.path);
+            const artifact = caseArtifacts.get(study.path);
             return (
               <li key={study.path} className="border-b border-line md:odd:border-r">
                 <Link
@@ -188,15 +200,7 @@ export default function Work() {
                     <span className="mt-2 block text-[15px] font-medium">{study.context}</span>
                     <span className="mt-2 block max-w-[49ch] text-[16px] text-navy/80">{study.decision}</span>
                   </span>
-                  <span aria-hidden className="mt-auto block border border-line bg-blue/50 px-4 py-3">
-                    <span className="display block text-[25px]">{study.previewTitle}</span>
-                    {study.preview.map(([label, detail]) => (
-                      <span key={label} className="mt-2 grid gap-x-4 gap-y-0.5 border-t border-dashed border-muted/60 pt-2 text-[14px] sm:grid-cols-2">
-                        <span className="font-medium">{label}</span><span>{detail}</span>
-                      </span>
-                    ))}
-                    <span className="mt-2 block text-[13px] text-navy/80">Illustrative example</span>
-                  </span>
+                  {artifact && <span className="mt-auto"><CaseArtifact artifact={artifact} decorative /></span>}
                   <span className="inline-flex items-center gap-3 text-[16px] font-medium">
                     <span className="ink-link">Read the case study</span><WorkArrow />
                   </span>

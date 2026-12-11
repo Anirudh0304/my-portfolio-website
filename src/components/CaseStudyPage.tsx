@@ -1,8 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { workCaseId } from "@/lib/content";
 import { caseArticleSchema, type CaseSearchDetails } from "@/lib/seo";
+import { caseArtifacts } from "@/lib/case-artifacts";
+import CaseArtifact from "./CaseArtifact";
 import CaseFlightTrail from "./CaseFlightTrail";
 import JsonLd from "./JsonLd";
 import CopyCaseLink from "./CopyCaseLink";
@@ -16,6 +17,7 @@ type CaseStudyPageProps = {
 };
 
 export default function CaseStudyPage({ search, byline, summary, walkthroughHref, children }: CaseStudyPageProps) {
+  const artifact = caseArtifacts.get(search.path);
   const workTarget = `/#${workCaseId(search.path)}`;
   return (
     <>
@@ -29,7 +31,7 @@ export default function CaseStudyPage({ search, byline, summary, walkthroughHref
       <main>
         <article aria-labelledby="case-study-title">
           <header className="border-b border-line bg-blue">
-            <div className="mx-auto grid max-w-[76rem] items-center gap-4 px-[var(--edge)] pb-8 pt-7 sm:grid-cols-[minmax(0,1fr)_minmax(7rem,25%)] md:gap-8 md:pb-14 md:pt-12">
+            <div className="mx-auto grid max-w-[76rem] items-center gap-4 px-[var(--edge)] pb-8 pt-7 md:grid-cols-[minmax(0,1fr)_minmax(15rem,34%)] md:gap-8 md:pb-14 md:pt-12">
               <div>
                 <CaseFlightTrail path={search.path} />
                 <h1 id="case-study-title" className="display max-w-[15ch] text-[clamp(3.1rem,7vw,6rem)]">{search.title}</h1>
@@ -40,9 +42,11 @@ export default function CaseStudyPage({ search, byline, summary, walkthroughHref
                   <CopyCaseLink />
                 </div>
               </div>
-              <div className="hidden justify-center sm:flex">
-                <Image src="/plane/plane_cut.png" alt="" width={240} height={240} className="plane-blue h-auto w-full max-w-60 object-contain" />
-              </div>
+              {artifact && (
+                <aside aria-label="Case preview" className="min-w-0 [&>span]:bg-paper/65">
+                  <CaseArtifact artifact={artifact} />
+                </aside>
+              )}
             </div>
           </header>
           <div className="relative mx-auto max-w-[76rem] pl-[max(var(--col),28px)] pr-[var(--edge)]">

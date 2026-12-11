@@ -1,13 +1,14 @@
 import Link from "next/link";
 import CaseStudyPage from "@/components/CaseStudyPage";
 import DecisionEvalWalkthrough from "@/components/DecisionEvalWalkthrough";
+import SyntheticCampaignEvals from "@/components/SyntheticCampaignEvals";
 import { evalsCasePath, growthCasePath } from "@/lib/content";
 import { caseMetadata } from "@/lib/seo";
 
 const search = {
   path: evalsCasePath,
   title: "Evaluating an AI growth agent’s decisions",
-  description: "How Konduri Anirudh checked an AI growth agent’s decisions and outputs separately at Revspot.ai, with a simulated failure and rerun.",
+  description: "How Konduri Anirudh checked an AI growth agent’s decisions and outputs separately at Revspot.ai, with a runnable evaluation demo using synthetic data.",
 };
 
 export const metadata = caseMetadata(search);
@@ -23,7 +24,15 @@ export default function AgentEvaluationsCase() {
       <section id="walkthrough" aria-labelledby="eval-walkthrough-title" className="scroll-mt-5">
         <h2 id="eval-walkthrough-title" className="display text-[clamp(2.2rem,4.5vw,3.8rem)]">Find the wrong decision</h2>
         <p className="mt-3 max-w-[65ch] text-[17px]">Review the agent’s response, then compare how a revised skill handles two different inputs. This is a simulated example with fictional data.</p>
+        <a href="#eval-demo" className="ink-link inline-flex min-h-11 items-center text-[16px]">Jump to the independent test suite</a>
         <DecisionEvalWalkthrough />
+      </section>
+
+      <section id="eval-demo" aria-labelledby="eval-demo-title" className="mt-12 scroll-mt-5">
+        <h2 id="eval-demo-title" className="display text-[clamp(2.2rem,4.5vw,3.8rem)]">Run the independent evaluation</h2>
+        <p className="mt-3 max-w-[65ch] text-[17px]">This is a standalone rule-based demo with fictional campaign IDs. It uses no employer assets, live accounts, or model calls. Each run executes both versions against the same five inputs and compares their action and campaign ID with the expected result.</p>
+        <p className="mt-3 max-w-[65ch] text-[17px]">The first version guesses when a request is ambiguous or the supplied ID has no match. The fix asks for clarification when several campaigns match and returns no match for an unknown ID. The valid cases show that the fix still prepares the right preview.</p>
+        <SyntheticCampaignEvals />
       </section>
 
       <div className="mt-12 grid max-w-[65ch] gap-9 text-[17px] md:mt-16">
