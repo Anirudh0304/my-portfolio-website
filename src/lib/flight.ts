@@ -53,3 +53,10 @@ export const LOOP_EVENT = "loop:stop";
 
 /** plane_cut.png points its nose down and to the right, about 45 degrees. */
 export const PLANE_HEADING = 45;
+
+/**
+ * Fired by the flight engine while the desktop hero is pinned: detail is true while the receding
+ * blue field still covers the header, false once it does not, and null when no pinned hero runs.
+ * The same value sits on the field as data-covers, for a reader that mounts later.
+ */
+export const HERO_COVER_EVENT = "hero:covers";

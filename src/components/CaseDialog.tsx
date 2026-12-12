@@ -14,6 +14,7 @@ const ROWS = [
   ["artifact", "Artifact"],
 ] as const;
 const num = (n: number) => String(n).padStart(2, "0");
+const supportsClosedBy = () => typeof HTMLDialogElement !== "undefined" && "closedBy" in HTMLDialogElement.prototype;
 
 /** One Revspot case: Problem, My role, Decision, Tradeoff, Result, Artifact. Native modal dialog. */
 export default function CaseDialog() {
@@ -36,16 +37,14 @@ export default function CaseDialog() {
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (index !== null && !d.open) {
-      d.showModal();
-      document.documentElement.style.overflow = "hidden";
-    }
+    // The page underneath stays put through CSS (overscroll-behavior on the dialog and its
+    // backdrop), not by locking <html>, which would drop the scrollbar and shift the layout.
+    if (index !== null && !d.open) d.showModal();
   }, [index]);
 
   const close = useCallback(() => ref.current?.open && ref.current.close(), []);
   // Esc, the Close button and the backdrop all end here.
   const onClose = () => {
-    document.documentElement.style.overflow = "";
     setIndex(null);
     const el = from.current;
     from.current = null;
@@ -68,7 +67,15 @@ export default function CaseDialog() {
       aria-labelledby="case-title"
       data-lenis-prevent
       onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && close()}
+      // Light dismiss: closedby="any" closes on a backdrop click natively. Where closedby is not
+      // supported, close only when the click lands outside the dialog's box (the backdrop).
+      {...({ closedby: "any" } as Record<string, string>)}
+      onClick={(e) => {
+        if (supportsClosedBy() || e.target !== e.currentTarget) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const inside = r.top <= e.clientY && e.clientY <= r.bottom && r.left <= e.clientX && e.clientX <= r.right;
+        if (!inside) close();
+      }}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") {
           e.preventDefault();
@@ -84,9 +91,9 @@ export default function CaseDialog() {
           <div className="flex items-start justify-between gap-6">
             <div>
               <p className="label text-muted">{c.kicker}</p>
-              <h3 id="case-title" ref={title} tabIndex={-1} className="display mt-2 text-[32px] leading-[1.05] md:text-[40px]">
+              <h1 id="case-title" ref={title} tabIndex={-1} className="display mt-2 text-[32px] leading-[1.05] md:text-[40px]">
                 {c.title}
-              </h3>
+              </h1>
               <p className="mt-2 text-[16px] text-muted">{c.subtitle}</p>
             </div>
             <button

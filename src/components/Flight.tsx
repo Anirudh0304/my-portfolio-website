@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Lenis from "lenis";
-import { ART, INTRO, LOOP, LOOP_EVENT, LOOP_VB, PLANE_HEADING, stopAngle } from "@/lib/flight";
+import { ART, HERO_COVER_EVENT, INTRO, LOOP, LOOP_EVENT, LOOP_VB, PLANE_HEADING, stopAngle } from "@/lib/flight";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
@@ -148,9 +148,12 @@ export default function Flight() {
         };
         document.addEventListener("click", onClick);
 
-        // Section headings reveal with a scrubbed mask, bottom to top.
+        // Section headings reveal with a scrubbed mask, bottom to top. Where the browser has
+        // scroll-driven animations, CSS runs it off the main thread (globals.css, [data-reveal]);
+        // this is the fallback for the rest.
+        const cssReveal = CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((h) => {
-          if (!h.offsetParent) return;
+          if (cssReveal || !h.offsetParent) return;
           gsap.fromTo(
             h,
             { clipPath: "inset(100% -6% -25% -6%)" },
@@ -185,6 +188,18 @@ export default function Flight() {
           heroMask.setAttribute("stroke-dashoffset", String(len * (1 - smooth(0.04, 0.6, heroP))));
         };
 
+        // While pinned, the blue field's bottom edge sits at (1 - progress) of the viewport. The
+        // header turns solid once that edge passes under it; tell it without a layout read.
+        let headerH = 80;
+        let covering: boolean | null = null;
+        const reportCover = (next: boolean | null = (1 - heroP) * vh >= headerH) => {
+          if (next === covering) return;
+          covering = next;
+          if (next === null) delete field.dataset.covers;
+          else field.dataset.covers = String(next);
+          window.dispatchEvent(new CustomEvent(HERO_COVER_EVENT, { detail: next }));
+        };
+
         if (desktop) {
           gsap
             .timeline({
@@ -198,6 +213,7 @@ export default function Flight() {
                 onUpdate: (self) => {
                   heroP = self.progress;
                   drawHeroPath();
+                  reportCover();
                 },
               },
             })
@@ -249,6 +265,8 @@ export default function Flight() {
           X = desktop ? R - Math.min(70, Math.max(0, R - 40)) : R;
           G = 0.36 * vh;
           headingBottom = loopHeading ? pageY(loopHeading) + loopHeading.offsetHeight : 0;
+          headerH = document.querySelector("header")?.offsetHeight ?? headerH;
+          if (desktop) reportCover();
 
           // Hero: map the printed art (cover box) onto the screen. The cut-out sits over its plane.
           const fw = art.offsetWidth || vw;
@@ -616,6 +634,7 @@ export default function Flight() {
           lenis.destroy();
           delete (window as unknown as { __lenis?: Lenis }).__lenis;
           journeyEls.forEach((el) => el.removeAttribute("data-active"));
+          reportCover(null);
         };
       },
     );
@@ -630,9 +649,9 @@ export default function Flight() {
       className="pointer-events-none fixed top-0 left-0 z-20 -mt-[80px] -ml-[80px] h-[160px] w-[160px] opacity-0 will-change-transform"
     >
       <div ref={bankRef} className="relative h-full w-full">
-        <Image src="/plane/plane_cut.png" alt="" fill sizes="(min-width: 768px) 560px, 240px" className="plane-blue object-contain" />
+        <Image src="/plane/plane_cut.png" alt="" fill sizes="(min-width: 768px) 560px, 160px" className="plane-blue object-contain" />
         <div ref={paperRef} className="absolute inset-0 opacity-0">
-          <Image src="/plane/plane_cut.png" alt="" fill sizes="(min-width: 768px) 560px, 240px" className="plane-paper object-contain" />
+          <Image src="/plane/plane_cut.png" alt="" fill sizes="(min-width: 768px) 560px, 160px" className="plane-paper object-contain" />
         </div>
       </div>
     </div>

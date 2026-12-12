@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { cases, conversionCasePath, evalsCasePath, growthCasePath, openCase, preflightCasePath, projects, workCaseId } from "@/lib/content";
 import { markCaseDeparture } from "./CaseFlightTrail";
-import Viewer from "./Viewer";
+import dynamic from "next/dynamic";
 import CaseArtifact from "./CaseArtifact";
 import { caseArtifacts } from "@/lib/case-artifacts";
 
-const VT = "work-shot";
 const [growthCase, , ...remainingCases] = cases;
 const caseStudies = [
   {
@@ -41,6 +39,8 @@ const caseStudies = [
     shortTitle: "Conversion triage",
   },
 ];
+// The viewer (and Embla) load only when a project is first opened, not with the page.
+const Viewer = dynamic(() => import("./Viewer"), { ssr: false });
 const caseProjectPaths = new Map([
   ["negative-keyword-preflight", preflightCasePath],
   ["conversion-discrepancy-triage", conversionCasePath],
@@ -49,7 +49,7 @@ const row = "group flex min-h-12 w-full items-center justify-between gap-4 borde
 
 function WorkArrow() {
   return (
-    <svg aria-hidden width="20" height="16" viewBox="0 0 20 16" className="shrink-0 transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1 group-active:translate-x-2">
+    <svg aria-hidden width="20" height="16" viewBox="0 0 20 16" className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-safe:group-active:translate-x-2">
       <path d="M1 8h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
@@ -63,24 +63,12 @@ function focusWorkCard(id: string) {
 
 export default function Work() {
   const [open, setOpen] = useState<number | null>(null);
+  // Mount the viewer on first open and keep it mounted, so closing still restores focus.
+  const [viewerMounted, setViewerMounted] = useState(false);
+  if (open !== null && !viewerMounted) setViewerMounted(true);
   const rowRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const trigger = useRef<HTMLElement | null>(null);
   const pushed = useRef(false);
-
-  const show = useCallback((i: number | null, viaTransition: boolean) => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const thumb = i !== null ? rowRefs.current[i]?.querySelector<HTMLElement>("[data-thumb]") : null;
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (!viaTransition || reduce || !doc.startViewTransition || !thumb) {
-      setOpen(i);
-      return;
-    }
-    thumb.style.viewTransitionName = VT;
-    doc.startViewTransition(() => {
-      thumb.style.viewTransitionName = "";
-      flushSync(() => setOpen(i));
-    });
-  }, []);
 
   const openAt = (i: number, e?: React.MouseEvent) => {
     if (e?.metaKey || e?.ctrlKey || e?.shiftKey || e?.altKey) return;
@@ -88,7 +76,7 @@ export default function Work() {
     trigger.current = rowRefs.current[i];
     history.pushState(null, "", `#work/${projects[i].slug}`);
     pushed.current = true;
-    show(i, true);
+    setOpen(i);
   };
 
   const close = useCallback(() => {
@@ -240,7 +228,7 @@ export default function Work() {
         </div>
       </div>
 
-      <Viewer index={open} onIndex={onIndex} onClose={close} vtName={VT} />
+      {viewerMounted && <Viewer index={open} onIndex={onIndex} onClose={close} />}
     </section>
   );
 }

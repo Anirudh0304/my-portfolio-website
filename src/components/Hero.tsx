@@ -3,7 +3,9 @@ import { hero } from "@/lib/content";
 import { PHOTO_INK, PHOTO_PAPER } from "@/lib/flight";
 
 export default function Hero() {
-  const common = { alt: "", sizes: "100vw", priority: true } as const;
+  // The hero art is the LCP image: load it eagerly and at high fetch priority. With art direction
+  // (<picture>), Next.js recommends fetchPriority over preload, so only the matching source loads.
+  const common = { alt: "", sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
   const {
     props: { srcSet: desktopSet },
   } = getImageProps({ ...common, src: "/plane/plane.jpg", width: 1280, height: 720, quality: 72 });
@@ -37,6 +39,8 @@ export default function Hero() {
           <img
             {...img}
             alt=""
+            loading="eager"
+            fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover [object-position:50%_74%] md:[object-position:30%_50%]"
           />
           {/* As the art shrinks into the corner, its left edge melts into the paper blue. */}

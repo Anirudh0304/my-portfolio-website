@@ -12,12 +12,10 @@ export default function Viewer({
   index,
   onIndex,
   onClose,
-  vtName,
 }: {
   index: number | null;
   onIndex: (i: number) => void;
   onClose: () => void;
-  vtName: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [emblaRef, embla] = useEmblaCarousel({ align: "center", containScroll: false, duration: 28 });
@@ -66,31 +64,24 @@ export default function Viewer({
     };
   }, [embla, tween, onIndex]);
 
-  // Open and close the native modal dialog (focus is contained while open).
+  // Open and close the native modal dialog (focus is contained while open). The page underneath
+  // is held by CSS overscroll-behavior on the dialog and its backdrop, not by locking <html>.
   useLayoutEffect(() => {
     const d = dialogRef.current;
     if (!d) return;
     if (isOpen && !d.open) {
       d.showModal();
-      document.documentElement.style.overflow = "hidden";
       if (embla) {
         embla.reInit();
         embla.scrollTo(index, true);
         tween(embla);
       }
       setCurrent(index);
-      // The active screenshot is the other end of the row's view transition.
-      const img = d.querySelectorAll<HTMLElement>("[data-shot]")[index];
-      if (img) {
-        img.style.viewTransitionName = vtName;
-        setTimeout(() => (img.style.viewTransitionName = ""), 700);
-      }
       d.querySelector<HTMLElement>("[data-close]")?.focus();
     } else if (!isOpen && d.open) {
       d.close();
-      document.documentElement.style.overflow = "";
     }
-  }, [isOpen, index, embla, vtName, tween]);
+  }, [isOpen, index, embla, tween]);
 
   // Embla can finish initialising after a deep link already opened the dialog.
   const indexRef = useRef(index);
@@ -172,7 +163,7 @@ export default function Viewer({
 
         <div
           ref={panelRef}
-          className="flex min-h-0 flex-1 items-center transition-transform duration-[180ms]"
+          className="flex min-h-0 flex-1 items-center motion-safe:transition-transform motion-safe:duration-[180ms]"
           onTouchStart={down}
           onTouchMove={moveTouch}
           onTouchEnd={up}

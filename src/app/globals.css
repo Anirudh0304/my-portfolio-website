@@ -189,7 +189,9 @@ dialog.viewer :focus-visible {
   }
 }
 .js [data-rise] {
-  animation: rise 240ms ease-out both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 240ms ease-out both;
+  }
 }
 /* Project viewer */
 dialog.viewer {
@@ -233,12 +235,73 @@ dialog.case-dialog::backdrop {
   background: rgba(14, 42, 71, 0.55);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+/* Section headings reveal with a mask, bottom to top, as they scroll into view. Browsers with
+   scroll-driven animations run it here, off the main thread; the flight engine (GSAP) covers the
+   rest. With reduced motion the headings simply stay visible. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes heading-reveal {
+      from {
+        clip-path: inset(100% -6% -25% -6%);
+      }
+      to {
+        clip-path: inset(-25% -6% -25% -6%);
+      }
+    }
+    .js [data-reveal] {
+      animation: heading-reveal linear both;
+      animation-timeline: view();
+      /* Same window as the GSAP fallback: from the heading's top at 96% of the viewport
+         height to its top at 62%. */
+      animation-range: cover 4vh cover 38vh;
+    }
+  }
+}
+
+/* Modal dialogs hold the page underneath with CSS instead of locking <html>, which would drop
+   the scrollbar and shift the layout. Progressive enhancement: where overscroll-behavior on
+   non-scrollable containers is not supported, showModal() still makes the page inert. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Mobile menu: a full-height sheet in a modal <dialog>, sliding down from the header. */
+dialog.menu-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--navy);
+  overflow-y: auto;
+}
+dialog.menu-sheet::backdrop {
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.menu-sheet {
+    translate: 0 -100%;
+    transition:
+      translate 220ms ease-out,
+      display 220ms allow-discrete,
+      overlay 220ms allow-discrete;
+  }
+  dialog.menu-sheet[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    dialog.menu-sheet[open] {
+      translate: 0 -100%;
+    }
   }
 }
 
