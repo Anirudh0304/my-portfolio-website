@@ -1,6 +1,6 @@
 # Konduri Anirudh
 
-> Portfolio of an AI product manager in Bengaluru. Konduri Anirudh is an Associate Product Manager at Revspot.ai, where he works on AI agents for ad campaigns and voice calls.
+> Portfolio of an AI product manager in Bengaluru. Konduri Anirudh is an Associate Product Manager at Revspot.ai, where he works on campaign agent design, evaluations and sales-call quality checks.
 
 ## Portfolio
 

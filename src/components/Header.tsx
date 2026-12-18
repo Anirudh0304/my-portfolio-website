@@ -5,20 +5,19 @@ import { HERO_COVER_EVENT } from "@/lib/flight";
 
 const NAV = [
   { id: "work", label: "Work" },
-  { id: "journey", label: "Journey" },
+  { id: "journey", label: "Experience" },
   { id: "contact", label: "Contact" },
 ];
 const MENU = [
   { id: "work", label: "Work" },
-  { id: "loop", label: "How I work" },
-  { id: "journey", label: "Journey" },
+  { id: "journey", label: "Experience" },
   { id: "contact", label: "Contact" },
 ];
 
 /** Which nav item each section belongs to. */
 const OWNER: Record<string, string> = {
   work: "work",
-  loop: "work",
+  loop: "journey",
   journey: "journey",
   beyond: "contact",
   contact: "contact",
@@ -40,7 +39,7 @@ function ResumeLink() {
 
 function Wordmark({ onClick }: { onClick?: () => void }) {
   return (
-    <a href="#top" onClick={onClick} className="-ml-3 inline-flex min-h-11 min-w-11 items-center px-3 text-[15px] font-medium md:ml-0 md:px-0">
+    <a href="#top" onClick={onClick} className="-ml-[12px] inline-flex min-h-11 min-w-11 items-center px-[12px] text-[15px] font-medium md:ml-0 md:px-0">
       <span className="md:hidden">KA</span>
       <span className="hidden md:inline">Konduri Anirudh</span>
     </a>
@@ -146,6 +145,10 @@ export default function Header() {
       d.showModal();
       closeRef.current?.focus();
       lenis()?.stop();
+      const desktop = matchMedia("(min-width: 48rem)");
+      const onResize = () => { if (desktop.matches) d.close(); };
+      desktop.addEventListener("change", onResize);
+      return () => desktop.removeEventListener("change", onResize);
     } else if (!menu && d.open) {
       d.close();
     }
@@ -174,7 +177,7 @@ export default function Header() {
           <ResumeLink />
           <button
             type="button"
-            className="-mr-3 min-h-11 px-3 text-[17px]"
+            className="-mr-[12px] min-h-11 px-[12px] text-[17px]"
             aria-expanded={menu}
             aria-controls="mobile-menu"
             onClick={() => setMenu(true)}
@@ -199,7 +202,7 @@ export default function Header() {
           <Wordmark onClick={closeMenu} />
           <div className="flex items-center gap-4">
             <ResumeLink />
-            <button ref={closeRef} type="button" className="-mr-3 min-h-11 px-3 text-[17px]" onClick={() => setMenu(false)}>
+            <button ref={closeRef} type="button" className="-mr-[12px] min-h-11 px-[12px] text-[17px]" onClick={() => setMenu(false)}>
               Close
             </button>
           </div>

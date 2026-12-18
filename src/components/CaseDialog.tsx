@@ -28,10 +28,20 @@ export default function CaseDialog() {
       const i = dialogCases.findIndex((c) => c.slug === slug);
       if (i < 0) return;
       from.current = el ?? (document.activeElement as HTMLElement | null);
+      history.replaceState(null, "", "#case/" + slug);
       setIndex(i);
     };
+    const sync = () => {
+      const i = dialogCases.findIndex(c => location.hash === "#case/" + c.slug);
+      if (i >= 0) {
+        from.current = document.getElementById("case-" + dialogCases[i].slug);
+        setIndex(i);
+      } else ref.current?.close();
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
     window.addEventListener(CASE_EVENT, onOpen);
-    return () => window.removeEventListener(CASE_EVENT, onOpen);
+    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener(CASE_EVENT, onOpen); };
   }, []);
 
   useEffect(() => {
@@ -45,14 +55,21 @@ export default function CaseDialog() {
   const close = useCallback(() => ref.current?.open && ref.current.close(), []);
   // Esc, the Close button and the backdrop all end here.
   const onClose = () => {
+    if (location.hash.startsWith("#case/")) history.replaceState(null, "", "#work");
     setIndex(null);
     const el = from.current;
     from.current = null;
-    requestAnimationFrame(() => el?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      el?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      el?.focus({ preventScroll: true });
+    });
   };
   const title = useRef<HTMLHeadingElement>(null);
   const go = (step: number) => {
-    setIndex((i) => (i === null ? i : (i + step + dialogCases.length) % dialogCases.length));
+    if (index === null) return;
+    const nextIndex = (index + step + dialogCases.length) % dialogCases.length;
+    history.replaceState(null, "", "#case/" + dialogCases[nextIndex].slug);
+    setIndex(nextIndex);
     ref.current?.scrollTo(0, 0);
     title.current?.focus({ preventScroll: true });
   };
@@ -126,10 +143,10 @@ export default function CaseDialog() {
           </dl>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <p className="label text-muted">
-              {num(index! + 1)} / {num(dialogCases.length)} · ← → to move between cases
+              {num(index! + 1)} / {num(dialogCases.length)}
             </p>
             <button type="button" onClick={() => go(1)} className="ink-link inline-flex min-h-11 items-center text-left text-[16px]">
-              Next case: {next.title} →
+              Next case · {next.title} →
             </button>
           </div>
         </div>

@@ -20,8 +20,8 @@ export default function Site() {
       <main>
         <Hero />
         <Work />
-        <HowIWork />
         <Journey />
+        <HowIWork />
         <Beyond />
         <Contact />
       </main>

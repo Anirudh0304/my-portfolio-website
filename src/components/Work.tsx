@@ -8,43 +8,43 @@ import dynamic from "next/dynamic";
 import CaseArtifact from "./CaseArtifact";
 import { caseArtifacts } from "@/lib/case-artifacts";
 
-const [growthCase, , ...remainingCases] = cases;
+const remainingCases = cases.slice(2);
 const caseStudies = [
   {
-    path: growthCasePath,
-    title: growthCase.title,
-    context: "Revspot.ai",
-    decision: "Split campaign work into skills with a clear job, expected output, and check.",
-    shortTitle: "Agent skills",
-  },
-  {
     path: evalsCasePath,
-    title: "Evaluating the agent’s decisions",
-    context: "Revspot.ai",
-    decision: "Check the choice of action separately from the quality of the response.",
+    title: "Which campaign should the agent pause?",
+    context: "Revspot.ai · Agent evaluations",
+    decision: "I tested whether the agent chose the right action even when its reply sounded convincing.",
     shortTitle: "Agent evaluations",
-  },
-  {
-    path: preflightCasePath,
-    title: "Negative Keyword Preflight",
-    context: "Independent prototype",
-    decision: "Pause an edit when it introduces a conflict on a must-keep search.",
-    shortTitle: "Keyword preflight",
+    action: "Test the decision",
   },
   {
     path: conversionCasePath,
-    title: "Conversion Discrepancy Triage",
-    context: "Independent prototype",
-    decision: "Withhold the conversion gap until both reports cover every shared day.",
+    title: "A missing day made 56 vs. 37 look real",
+    context: "Independent prototype · Conversion triage",
+    decision: "I changed how my tool handles incomplete reports. This sample shows why a missing row matters.",
     shortTitle: "Conversion triage",
+    action: "Compare the reports",
+  },
+  {
+    path: growthCasePath,
+    title: "How I made campaign plans testable",
+    context: "Revspot.ai · Agent skills",
+    decision: "I separated planning from execution so the team could trace a failure to one step.",
+    shortTitle: "Agent skills",
+    action: "Check a plan",
+  },
+  {
+    path: preflightCasePath,
+    title: "Would this edit block a search we need?",
+    context: "Independent prototype · Keyword preflight",
+    decision: "I built a review tool that distinguishes new conflicts from existing ones before a campaign changes.",
+    shortTitle: "Keyword preflight",
+    action: "Review the edit",
   },
 ];
 // The viewer (and Embla) load only when a project is first opened, not with the page.
 const Viewer = dynamic(() => import("./Viewer"), { ssr: false });
-const caseProjectPaths = new Map([
-  ["negative-keyword-preflight", preflightCasePath],
-  ["conversion-discrepancy-triage", conversionCasePath],
-]);
 const row = "group flex min-h-12 w-full items-center justify-between gap-4 border-b border-line py-3 text-left hover:bg-blue/35";
 
 function WorkArrow() {
@@ -97,7 +97,8 @@ export default function Work() {
       const m = /^#work\/(.+)$/.exec(location.hash);
       const i = m ? projects.findIndex((p) => p.slug === m[1]) : -1;
       if (i >= 0) {
-        trigger.current ??= rowRefs.current[i];
+        const origin = document.activeElement;
+        trigger.current ??= origin instanceof HTMLAnchorElement && origin.hash === location.hash ? origin : rowRefs.current[i];
         setOpen(i);
       } else {
         pushed.current = false;
@@ -131,7 +132,10 @@ export default function Work() {
     if (open !== null || !trigger.current) return;
     const el = trigger.current;
     trigger.current = null;
-    requestAnimationFrame(() => el.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      el.scrollIntoView({ block: "nearest", behavior: "instant" });
+      el.focus({ preventScroll: true });
+    });
   }, [open]);
 
   return (
@@ -142,8 +146,8 @@ export default function Work() {
           Work
         </h2>
 
-        <h3 id="selected-cases" className="display mt-5 text-[30px] md:text-[36px]">Detailed case studies</h3>
-        <nav aria-label="Jump to a case study" className="mt-3 border-y border-line md:hidden">
+        <h3 id="selected-cases" className="sr-only">Case studies</h3>
+        <nav aria-label="Jump to a case study" className="mt-3 border-y border-line lg:hidden">
           <ul className="grid grid-cols-2">
             {caseStudies.map((study) => {
               const id = workCaseId(study.path);
@@ -166,15 +170,13 @@ export default function Work() {
             })}
           </ul>
         </nav>
-        <ul aria-labelledby="selected-cases" className="mt-4 grid border-t border-line md:grid-cols-2">
+        <ul aria-labelledby="selected-cases" className="mt-4 grid border-t border-line lg:grid-cols-2">
           {caseStudies.map((study) => {
-            const projectIndex = projects.findIndex((project) => caseProjectPaths.get(project.slug) === study.path);
             const artifact = caseArtifacts.get(study.path);
             return (
-              <li key={study.path} className="border-b border-line md:odd:border-r">
+              <li key={study.path} className="border-b border-line lg:odd:border-r">
                 <Link
                   id={workCaseId(study.path)}
-                  ref={projectIndex < 0 ? undefined : (el) => { rowRefs.current[projectIndex] = el; }}
                   href={study.path}
                   onClick={(event) => {
                     if (event.defaultPrevented || event.detail === 0 || event.button !== 0 ||
@@ -184,13 +186,13 @@ export default function Work() {
                   className="group flex h-full flex-col gap-4 py-5 text-left transition-colors hover:bg-blue/35 focus-visible:bg-blue/35 md:p-6"
                 >
                   <span>
+                    <span className="mb-2 block text-[15px] font-medium">{study.context}</span>
                     <span className="display block text-[34px] md:text-[clamp(34px,3.1vw,46px)]">{study.title}</span>
-                    <span className="mt-2 block text-[15px] font-medium">{study.context}</span>
                     <span className="mt-2 block max-w-[49ch] text-[16px] text-navy/80">{study.decision}</span>
                   </span>
                   {artifact && <span className="mt-auto"><CaseArtifact artifact={artifact} decorative /></span>}
                   <span className="inline-flex items-center gap-3 text-[16px] font-medium">
-                    <span className="ink-link">Read the case study</span><WorkArrow />
+                    <span className="ink-link">{study.action}</span><WorkArrow />
                   </span>
                 </Link>
               </li>
@@ -199,13 +201,13 @@ export default function Work() {
         </ul>
 
         <h3 className="display mt-10 text-[34px] md:mt-14 md:text-[42px]">More work</h3>
-        <div className="mt-5 grid gap-6 md:grid-cols-2 md:gap-10">
+        <div className="mt-5 grid gap-6 lg:grid-cols-2 md:gap-10">
           <div>
             <h4 className="mb-2 text-[15px] font-medium">At Revspot.ai</h4>
             <ul className="border-t border-line">
               {remainingCases.map((c) => (
                 <li key={c.slug}>
-                  <button type="button" className={row} aria-haspopup="dialog" onClick={(e) => openCase(c.slug, e.currentTarget)}>
+                  <button id={`case-${c.slug}`} type="button" className={row} aria-haspopup="dialog" onClick={(e) => openCase(c.slug, e.currentTarget)}>
                     <span>{c.title}</span><WorkArrow />
                   </button>
                 </li>
@@ -215,11 +217,11 @@ export default function Work() {
           <div>
             <h4 className="mb-2 text-[15px] font-medium">Independent projects</h4>
             <ul className="border-t border-line">
-              {projects.map((project, i) => !caseProjectPaths.has(project.slug) && (
+              {projects.map((project, i) => (
                 <li key={project.slug}>
                   <a ref={(el) => { rowRefs.current[i] = el; }} className={row} href={`#work/${project.slug}`}
                     aria-haspopup="dialog" onClick={(e) => openAt(i, e)}>
-                    <span>{project.name}</span><WorkArrow />
+                    <span>{project.name}<span className="block text-sm text-muted">Preview · {project.cta.label}</span></span><WorkArrow />
                   </a>
                 </li>
               ))}

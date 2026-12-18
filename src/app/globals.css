@@ -128,53 +128,6 @@ dialog.viewer :focus-visible {
   filter: drop-shadow(4px 10px 10px rgba(14, 42, 71, 0.28));
 }
 
-/*
-  How I work: the sticky circle beside scrolling stages needs JS, a wide screen (1280px), and
-  motion. Everywhere else the stops are a list along the rail. The static circle beside the list
-  shows only where nothing moves (reduced motion, no JS).
-*/
-.loop-stage {
-  display: none;
-}
-@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
-  .js .loop-stage {
-    display: block;
-  }
-  .js .loop-flow {
-    display: none;
-  }
-}
-.loop-static,
-.loop-dot {
-  display: none;
-}
-@media (min-width: 768px) {
-  .loop-static {
-    display: block;
-  }
-  .loop-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-  }
-}
-@media (max-width: 767px) {
-  .loop-dot {
-    display: block;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .js .loop-static {
-    display: none;
-  }
-  .js .loop-grid {
-    display: block;
-  }
-  .js .loop-dot {
-    display: block;
-  }
-}
-
 /* Intro: the words are readable from the first frame; only the art starts as blank paper,
    so the flight engine can draw the path in. */
 .intro [data-intro-paper] {
@@ -376,3 +329,41 @@ dialog.menu-sheet::backdrop {
 @keyframes eval-trace-across {
   from { transform: scaleX(0); }
 }
+
+/* Match Flight's pinned mode. The other layouts grow with the introduction. */
+[data-hero-headline] { text-wrap: balance; }
+@media (min-width: 1100px) and (min-height: 680px) and (min-aspect-ratio: 29/20) {
+  [data-hero-name] { font-size: clamp(96px, min(10vw, 15vh), 158px); }
+  [data-hero-headline] { max-width: min(43vw, 580px); font-size: clamp(38px, min(3.6vw, 6vh), 52px); }
+  [data-hero-art] { mask-image: linear-gradient(to right, transparent 31%, #000 51%); }
+}
+@media (width < 1100px), (height < 680px), (aspect-ratio < 29/20) {
+  :root { --rail-x: 20px; --col: clamp(48px, 7vw, 80px); --edge: clamp(20px, 5vw, 72px); }
+  [data-hero], [data-hero-copy] { height: auto; }
+  [data-hero-field] { display: flex; position: relative; min-height: 0; }
+  [data-hero-copy] { padding-top: 84px; }
+  [data-hero-art] { position: relative; flex: none; height: min(90vw, 440px); width: min(100%, 490px); align-self: end; }
+  [data-hero-art] img { object-position: 50% 74%; }
+  @media (min-width: 491px) { [data-hero-art] { mask-image: linear-gradient(to right, transparent, black 22%), linear-gradient(to bottom, transparent, black 14%); mask-composite: intersect; } }
+  [data-intro-late], [data-hero-svg] { display: none; }
+  #contact > div { padding-bottom: 104px; }
+}
+@media (min-width: 768px) and ((width < 1100px) or (height < 680px) or (aspect-ratio < 29/20)) {
+  [data-hero-name] { font-size: clamp(76px, 11vw, 124px); }
+  [data-hero-headline] { max-width: 17ch; font-size: clamp(36px, 5vw, 52px); }
+  [data-hero-art] { margin-top: -76px; }
+  [data-hero-copy] { z-index: 1; }
+}
+@media (min-width: 768px) and (max-height: 679px) {
+  [data-hero-field] { flex-direction: row; align-items: center; }
+  [data-hero-copy] { width: 64%; padding: 80px 0 20px var(--edge); }
+  [data-hero-name] { font-size: 58px; }
+  [data-hero-name] span { display: inline; }
+  [data-hero-copy] [data-rise] { margin-top: 12px; }
+  [data-hero-copy] .pointer-events-auto { margin-top: 16px; }
+  [data-hero-copy] a { padding-block: 10px; }
+  [data-hero-headline] { max-width: 25ch; font-size: 30px; }
+  [data-hero-art] { width: 36%; margin: 0; height: min(33vw, 440px); }
+}
+#case-study-title, .viewer article, .case-dialog, #work, #journey { overflow-wrap: anywhere; }
+#contact a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

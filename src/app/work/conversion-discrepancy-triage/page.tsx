@@ -52,7 +52,8 @@ export default function ConversionDiscrepancyCase() {
     <CaseStudyPage
       search={search}
       byline="Konduri Anirudh · Independent product prototype"
-      summary="Conversion Discrepancy Triage compares reports only after the selected events and daily coverage align. A missing row holds the comparison. A confirmed zero counts as data. The synthetic walkthrough shows how a corrected export makes the totals comparable."
+      summary="My first version counted a missing day as zero. In a sample export, the reports showed 56 purchases versus 37. I changed the tool to wait for complete data. The corrected reports showed 56 and 55."
+      demo={`${demoRoot}/index.html?sample=missing-day`}
       walkthroughHref="#walkthrough"
     >
       <section id="walkthrough" aria-labelledby="conversion-walkthrough-title" className="scroll-mt-5">
@@ -74,13 +75,15 @@ export default function ConversionDiscrepancyCase() {
 
       <section aria-labelledby="conversion-demo-title" className="mt-12 border-t border-line pt-7">
         <h2 id="conversion-demo-title" className="display text-[34px]">Replay the report comparison</h2>
-        <p className="mt-3 max-w-[65ch] text-[17px]">Open the demo and choose the incomplete export sample, then try the comparable pair. You can also download the three synthetic CSVs used in this walkthrough.</p>
+        <p className="mt-3 max-w-[65ch] text-[17px]">The demo opens on the missing day. Load the corrected report to compare the totals. You can also download the three synthetic CSVs used in this walkthrough.</p>
         <figure className="mt-5">
-          <Image src={shot} alt="The prototype showing the report setup and comparison assessment" width={1600} height={1000} sizes="(min-width: 960px) 768px, 85vw" className="h-auto w-full border border-line" />
-          <figcaption className="mt-2 text-[14px] text-muted">Conversion Discrepancy Triage with synthetic sample data.</figcaption>
+          <a href="/shots/conversion-discrepancy-triage-result.png" target="_blank" rel="noopener noreferrer" className="block">
+            <Image src="/shots/conversion-discrepancy-triage-result.png" alt="Corrected sample totals of 56 analytics purchases and 55 ads conversions" width={1412} height={442} sizes="(min-width: 960px) 768px, 85vw" className="h-auto w-full border border-line" />
+          </a>
+          <figcaption className="mt-2 text-[14px] text-muted">Corrected sample · Analytics recorded one more purchase overall. Daily differences show Analytics minus Ads. Open the image for a larger view.</figcaption>
         </figure>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-          <a href={`${demoRoot}/index.html`} className="inline-flex min-h-11 items-center bg-navy px-4 text-[16px] font-medium text-white hover:bg-[#1b3a5c]">Open the live demo</a>
+          <a href={`${demoRoot}/index.html?sample=missing-day`} className="inline-flex min-h-11 items-center bg-navy px-4 text-[16px] font-medium text-white hover:bg-[#1b3a5c]">Open the live demo</a>
           <a href={`${demoRoot}/samples/report-a.csv`} download className="ink-link inline-flex min-h-11 items-center text-[16px]">Analytics CSV</a>
           <a href={`${demoRoot}/samples/report-b-missing-day.csv`} download className="ink-link inline-flex min-h-11 items-center text-[16px]">Incomplete Ads CSV</a>
           <a href={`${demoRoot}/samples/report-b.csv`} download className="ink-link inline-flex min-h-11 items-center text-[16px]">Complete Ads CSV</a>

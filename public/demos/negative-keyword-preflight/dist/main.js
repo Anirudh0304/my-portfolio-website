@@ -72,7 +72,8 @@ function update() {
         : runPreflight(queryInput.value, negativeInput.value);
     const { summary, queries, negatives } = result;
     const newConflicts = queries.filter(({ change }) => change === "new-conflict").length;
-    $("#result-summary").textContent = `${summary.blocked} queries flagged · ${summary.protected} must-keep · ${summary.needsReview} negative lines need review${comparisonEnabled.checked ? ` · ${newConflicts} new conflicts` : ""}`;
+    $("#jump-results").textContent = `Review results · ${summary.blocked} flagged`;
+    $("#result-summary").textContent = `${summary.blocked} ${summary.blocked === 1 ? "query" : "queries"} flagged · ${summary.protected} must-keep · ${summary.needsReview} negative ${summary.needsReview === 1 ? "line needs" : "lines need"} review${comparisonEnabled.checked ? ` · ${newConflicts} new ${newConflicts === 1 ? "conflict" : "conflicts"}` : ""}`;
     renderIssues(negatives);
     if (comparisonEnabled.checked) {
         const invalid = runPreflight("", currentInput.value).negatives.filter(({ issue }) => issue).length;

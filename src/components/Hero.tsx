@@ -1,5 +1,5 @@
 import { getImageProps } from "next/image";
-import { hero } from "@/lib/content";
+import { hero, evalsCasePath } from "@/lib/content";
 import { PHOTO_INK, PHOTO_PAPER } from "@/lib/flight";
 
 export default function Hero() {
@@ -33,7 +33,7 @@ export default function Hero() {
           data-hero-art
           className="relative order-last block min-h-[235px] flex-1 origin-top-right overflow-hidden md:absolute md:inset-0 md:min-h-0"
         >
-          <source media="(min-width: 768px)" srcSet={desktopSet} sizes="100vw" />
+          <source media="(min-width: 1100px) and (min-height: 680px) and (min-aspect-ratio: 29/20)" srcSet={desktopSet} sizes="100vw" />
           <source srcSet={mobileSet} sizes="100vw" />
           {/* Decorative: the plane and its path are described by the page itself. */}
           <img
@@ -86,13 +86,14 @@ export default function Hero() {
             {hero.role}
           </p>
 
-          <div className="pointer-events-auto mt-8 flex">
+          <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
             <a
-              href="#work"
+              href={evalsCasePath + "#walkthrough"}
               className="flex min-h-12 w-full items-center justify-center bg-navy px-[22px] text-[16px] font-medium text-white transition-colors duration-[160ms] hover:bg-[#1B3A5C] md:inline-flex md:w-auto md:py-4"
             >
-              See selected work ↓
+              Try the campaign example
             </a>
+            <a className="ink-link inline-flex min-h-11 items-center" href="#work">See all work ↓</a>
           </div>
 
           <p

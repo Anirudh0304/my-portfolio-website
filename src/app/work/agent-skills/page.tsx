@@ -18,20 +18,14 @@ export default function GrowthAgentCase() {
     <CaseStudyPage
       search={search}
       byline="Konduri Anirudh · Associate Product Manager, Revspot.ai"
-      summary="At Revspot.ai, I split campaign planning and execution into AI agent skills with distinct goals and expected outputs. The team could test each skill independently. The fictional budget example shows how I turn an output requirement into a check you can run."
+      summary="I split campaign planning and execution into separately testable skills. That let our team trace a failed check to the step that produced it."
       walkthroughHref="#evaluation"
     >
       <div className="grid max-w-[65ch] gap-9 text-[17px]">
         <section>
-          <h2 className="display text-[34px]">What I was trying to make testable</h2>
-          <p className="mt-3">Planning a campaign and acting on it involve different decisions. A final answer can sound plausible even when an earlier step misunderstood the task or ignored a constraint. If you only review the final answer, it’s hard to tell where the workflow went wrong.</p>
-          <p className="mt-3">As an Associate Product Manager at Revspot.ai, I designed the skills the growth agent uses to plan and run ad campaigns, helped implement them, and wrote evaluations for their decisions and outputs.</p>
-        </section>
-
-        <section>
-          <h2 className="display text-[34px]">Where I drew the skill boundaries</h2>
-          <p className="mt-3">I broke campaign work into skills with distinct goals and defined what each one should return. That gave the team a smaller unit to build and a clear behavior to check when an evaluation failed.</p>
-          <p className="mt-3">The design tradeoff is the handoff. Giving a skill a narrow job makes it easier to diagnose on its own, but the next skill still needs enough context to use its output correctly. A campaign plan, for example, needs to carry constraints such as the budget forward with its recommendations.</p>
+          <h2 className="display text-[34px]">What moves from planning to execution?</h2>
+          <p className="mt-3">I helped implement the skills and defined what each should return. A narrow task makes a failure easier to isolate, but the next step can lose the original constraints.</p>
+          <p className="mt-3">In this example, a planner proposes 350 + 200 + 100 units. That’s 150 over the 500-unit cap. The next step needs the cap and approval status alongside the channel amounts so a proposal can’t be mistaken for an approved plan.</p>
         </section>
       </div>
 
@@ -45,7 +39,7 @@ export default function GrowthAgentCase() {
           </div>
           <div className="grid gap-1 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
             <dt className="font-medium">Inputs</dt>
-            <dd>The campaign objective and a maximum spend of 500.</dd>
+            <dd>The campaign objective and a maximum spend of 500 units.</dd>
           </div>
           <div className="grid gap-1 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
             <dt className="font-medium">Output</dt>
@@ -66,12 +60,8 @@ export default function GrowthAgentCase() {
 
       <div className="mt-12 grid max-w-[65ch] gap-9 text-[17px] md:mt-16">
         <section>
-          <h2 className="display text-[34px]">How I worked from a failed check</h2>
-          <p className="mt-3">I wrote evaluations for what the skill decided and what it returned. When a check failed, I compared the result with the expected behavior, revised the relevant skill, and reran the evaluation. In the fictional example above, the line-item total identifies the specific output requirement that failed.</p>
-        </section>
-        <section>
           <h2 className="display text-[34px]">What changed for the team</h2>
-          <p className="mt-3">The team could build, test, and improve skills individually. A failed evaluation gave us a specific part of the workflow to revisit. To assess release readiness, I’d also check the full workflow, especially whether each handoff preserves the campaign’s constraints.</p>
+          <p className="mt-3">When a check failed, I compared the result with the expected behavior, revised the relevant skill and reran the test. To assess release readiness, I’d also check the full workflow, especially whether each handoff preserves the campaign’s constraints.</p>
         </section>
       </div>
       <Link href={evalsCasePath} className="ink-link mt-6 inline-flex min-h-11 items-center text-[16px]">

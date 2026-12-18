@@ -34,6 +34,10 @@
           <div><h2 id="reports-title">Set up the comparison</h2><p>Both reports need a shared date span, event mapping, and declared settings.</p></div>
           <label class="sample-select">Sample pair<select id="fixture-select" aria-label="Sample report pair"></select></label>
         </div>
+        <div class="sample-review">
+          <a href="#assessment" id="jump-assessment" aria-live="polite">View assessment</a>
+          <button type="button" id="corrected" hidden>Load corrected sample</button>
+        </div>
         <div class="report-grid">
           <section class="report-panel" aria-labelledby="report-a-title">
             <h3 id="report-a-title">Report A</h3>
@@ -67,7 +71,7 @@
         <p class="csv-contract">CSV columns: <code>date,event,conversions</code>. Use <code>YYYY-MM-DD</code>, with a row for every day in the shared period. Include explicit zero rows only when the source confirms zero. Rows that repeat an event and date are summed.</p>
       </section>
 
-      <section class="assessment" id="assessment" aria-labelledby="assessment-title">
+      <section class="assessment" id="assessment" tabindex="-1" aria-labelledby="assessment-title">
         <div class="section-heading assessment-heading"><div><h2 id="assessment-title">Triage assessment</h2><p id="assessment-lede">Recommendations follow only from the supplied rows and declared settings.</p></div><span id="assessment-badge" class="assessment-badge"></span></div>
         <div class="error-note" id="file-error" hidden role="alert"></div>
         <div class="assessment-content">
@@ -79,7 +83,7 @@
         </div>
         <section class="comparison" id="comparison-values" hidden aria-labelledby="values-title">
           <div class="comparison-heading"><div><h3 id="values-title">Aligned conversion totals</h3><p id="aligned-range"></p></div><p class="gap-value"><strong id="gap-percent"></strong><span>of the larger total</span></p></div>
-          <div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col" id="column-a"></th><th scope="col" id="column-b"></th><th scope="col">Daily difference</th></tr></thead><tbody id="aligned-rows"></tbody><tfoot id="aligned-totals"></tfoot></table></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col" id="column-a"></th><th scope="col" id="column-b"></th><th scope="col">Report A − B</th></tr></thead><tbody id="aligned-rows"></tbody><tfoot id="aligned-totals"></tfoot></table></div>
         </section>
       </section>
 

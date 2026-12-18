@@ -21,9 +21,6 @@ export default function Viewer({
   const [emblaRef, embla] = useEmblaCarousel({ align: "center", containScroll: false, duration: 28 });
   const [current, setCurrent] = useState(0);
   const isOpen = index !== null;
-  const drag = useRef<{ x: number; y: number; id: number } | null>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
   // Map Embla's scroll progress onto the 3D neighbour transforms.
   const tween = useCallback((api: EmblaCarouselType) => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -54,6 +51,7 @@ export default function Viewer({
     if (!embla) return;
     const onSelect = () => {
       const i = embla.selectedScrollSnap();
+      embla.slideNodes()[i]?.querySelector("article")?.scrollTo(0, 0);
       setCurrent(i);
       if (dialogRef.current?.open) onIndex(i);
     };
@@ -76,6 +74,7 @@ export default function Viewer({
         embla.scrollTo(index, true);
         tween(embla);
       }
+      d.querySelectorAll("article").forEach((card) => card.scrollTo(0, 0));
       setCurrent(index);
       d.querySelector<HTMLElement>("[data-close]")?.focus();
     } else if (!isOpen && d.open) {
@@ -97,38 +96,11 @@ export default function Viewer({
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      embla?.scrollNext();
+      embla?.scrollNext(matchMedia("(prefers-reduced-motion: reduce)").matches);
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      embla?.scrollPrev();
+      embla?.scrollPrev(matchMedia("(prefers-reduced-motion: reduce)").matches);
     }
-  };
-
-  // Touch: swipe down to close. Touch events, because the browser cancels pointer events
-  // once it claims a vertical pan.
-  const down = (e: React.TouchEvent) => {
-    const t = e.touches[0];
-    drag.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, id: t.identifier } : null;
-  };
-  const moveTouch = (e: React.TouchEvent) => {
-    const s = drag.current;
-    const t = e.touches[0];
-    if (!s || !t || !panelRef.current) return;
-    const dy = t.clientY - s.y;
-    const dx = Math.abs(t.clientX - s.x);
-    panelRef.current.style.transitionDuration = "0ms";
-    panelRef.current.style.transform = dy > 0 && dy > dx ? `translateY(${dy * 0.6}px)` : "";
-  };
-  const up = (e: React.TouchEvent) => {
-    const s = drag.current;
-    drag.current = null;
-    const t = e.changedTouches[0];
-    if (!s || !t || !panelRef.current) return;
-    const dy = t.clientY - s.y;
-    const dx = Math.abs(t.clientX - s.x);
-    panelRef.current.style.transitionDuration = "";
-    panelRef.current.style.transform = "";
-    if (dy > 80 && dy > dx * 1.4) onClose();
   };
 
   return (
@@ -161,45 +133,39 @@ export default function Viewer({
           </button>
         </div>
 
-        <div
-          ref={panelRef}
-          className="flex min-h-0 flex-1 items-center motion-safe:transition-transform motion-safe:duration-[180ms]"
-          onTouchStart={down}
-          onTouchMove={moveTouch}
-          onTouchEnd={up}
-          onTouchCancel={() => {
-            drag.current = null;
-            if (panelRef.current) panelRef.current.style.transform = "";
-          }}
-        >
-          <div className="w-full touch-none overflow-hidden" ref={emblaRef}>
+        <div className="flex min-h-0 flex-1 items-center">
+          <div className="w-full touch-pan-y overflow-hidden" ref={emblaRef}>
             <ul className="flex items-center" aria-roledescription="carousel">
               {projects.map((p, i) => (
                 <li
                   key={p.slug}
                   aria-roledescription="slide"
                   aria-label={`${i + 1} of ${projects.length}: ${p.name}`}
+                  inert={isOpen && i !== current}
                   aria-hidden={isOpen && i !== current ? true : undefined}
                   className="relative min-w-0 flex-[0_0_84vw] [perspective:1600px] md:flex-[0_0_64vw]"
                 >
-                  <article className="bg-card p-4 text-navy will-change-transform md:p-[22px]">
+                  <article className="max-h-[calc(100dvh-136px)] overflow-y-auto overscroll-contain bg-card p-4 text-navy md:p-[22px]">
+                    <h3 className="display mb-3 text-[30px] md:text-[clamp(30px,2.6vw,38px)]">{p.name}</h3>
                     <figure>
                       <div
                         data-shot
-                        className="relative aspect-[16/10] max-h-[calc(100dvh-420px)] w-full overflow-hidden border border-line bg-paper md:max-h-[calc(100dvh-390px)]"
+                        className={`relative max-h-[36dvh] w-full overflow-hidden border border-line bg-paper ${p.label ? "aspect-[3/1]" : "aspect-[16/10]"}`}
                       >
+                        <span className="absolute inset-0 grid place-items-center text-sm" aria-hidden>Loading preview…</span>
                         <Image
+                          loading={current === i ? "eager" : "lazy"}
+                          onError={(e) => { const label = e.currentTarget.previousElementSibling; if (label) label.textContent = "Preview unavailable"; e.currentTarget.hidden = true; }}
                           src={p.shot}
                           alt={`Screenshot of ${p.name}`}
                           fill
                           draggable={false}
                           sizes="(min-width: 768px) 64vw, 84vw"
-                          className="object-cover object-top"
+                          className={p.label ? "object-contain bg-card" : "object-cover object-top"}
                         />
                       </div>
                       {p.caption && <figcaption className="label mt-2 text-muted">{p.caption}</figcaption>}
                     </figure>
-                    <h3 className="display mt-3 text-[30px] md:text-[clamp(30px,2.6vw,38px)]">{p.name}</h3>
                     {p.label && <p className="label mt-1 text-muted">{p.label}</p>}
                     <p className="mt-2 max-w-[70ch] text-[16px] md:text-[18px]">{p.line}</p>
                     {p.note && <p className="mt-2 max-w-[70ch] text-[15px] text-muted">{p.note}</p>}
@@ -210,6 +176,8 @@ export default function Viewer({
                         </li>
                       ))}
                     </ul>
+                    {p.label && <a href={`/work/${p.slug}`} tabIndex={i === current ? 0 : -1} className="ink-link mr-5 inline-flex min-h-11 items-center">Read case study</a>}
+                    <a href={p.shot} target="_blank" rel="noopener noreferrer" tabIndex={i === current ? 0 : -1} className="ink-link mr-5 inline-flex min-h-11 items-center">View screenshot</a>
                     <a
                       href={p.cta.href}
                       target="_blank"
@@ -227,10 +195,10 @@ export default function Viewer({
           </div>
         </div>
 
-        <p className="label pb-6 text-center text-paper/75">
-          <span className="hidden [@media(hover:none)_and_(pointer:coarse)]:inline">Swipe</span>
-          <span className="[@media(hover:none)_and_(pointer:coarse)]:hidden">Drag or use arrow keys</span>
-        </p>
+        <div className="flex shrink-0 justify-center gap-8 py-2">
+          <button className="min-h-11 px-3 underline disabled:opacity-50 disabled:no-underline" disabled={current === 0} onClick={() => embla?.scrollPrev(matchMedia("(prefers-reduced-motion: reduce)").matches)}>Previous</button>
+          <button className="min-h-11 px-3 underline disabled:opacity-50 disabled:no-underline" disabled={current === projects.length - 1} onClick={() => embla?.scrollNext(matchMedia("(prefers-reduced-motion: reduce)").matches)}>Next</button>
+        </div>
       </div>
     </dialog>
   );

@@ -7,7 +7,8 @@ const $ = (selector) => {
     return element;
 };
 const esc = (value) => value.replace(/[&<>"']/gu, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character] ?? character));
-let activeFixture = fixtures[0];
+const sample = new URLSearchParams(location.search).get("sample");
+let activeFixture = fixtures.find(item => item.id === sample) ?? fixtures[0];
 let reportA = activeFixture.reportA;
 let reportB = activeFixture.reportB;
 const uploadVersion = { a: 0, b: 0 };
@@ -41,6 +42,8 @@ function render() {
     };
     const result = assess(input);
     const badge = $("#assessment-badge");
+    $("#jump-assessment").textContent = `View assessment · ${result.title}`;
+    $("#corrected").hidden = activeFixture.id !== "missing-day" || ["a", "b"].some(side => $(`#file-${side}`).files.length > 0);
     badge.className = `assessment-badge badge-${result.status}`;
     badge.textContent = result.status.replaceAll("-", " ");
     $("#assessment-title-copy").textContent = result.title;
@@ -55,8 +58,8 @@ function render() {
     $("#gap-percent").textContent = `${result.totals.gapPercent.toFixed(1)}%`;
     $("#column-a").textContent = `${reportA.name} · ${input.eventA}`;
     $("#column-b").textContent = `${reportB.name} · ${input.eventB}`;
-    $("#aligned-rows").innerHTML = (result.alignedRows ?? []).map((row) => `<tr><th scope="row" data-label="Date">${esc(row.date)}</th><td data-label="${esc(reportA.name)}">${row.a.toLocaleString()}</td><td data-label="${esc(reportB.name)}">${row.b.toLocaleString()}</td><td data-label="Daily difference">${Math.abs(row.a - row.b).toLocaleString()}</td></tr>`).join("");
-    $("#aligned-totals").innerHTML = `<tr><th scope="row" data-label="Summary">Total</th><td data-label="${esc(reportA.name)}">${result.totals.a.toLocaleString()}</td><td data-label="${esc(reportB.name)}">${result.totals.b.toLocaleString()}</td><td data-label="Difference">${result.totals.absoluteDifference.toLocaleString()}</td></tr>`;
+    $("#aligned-rows").innerHTML = (result.alignedRows ?? []).map((row) => `<tr><th scope="row" data-label="Date">${esc(row.date)}</th><td data-label="${esc(reportA.name)}">${row.a.toLocaleString()}</td><td data-label="${esc(reportB.name)}">${row.b.toLocaleString()}</td><td data-label="A − B">${(row.a - row.b).toLocaleString()}</td></tr>`).join("");
+    $("#aligned-totals").innerHTML = `<tr><th scope="row" data-label="Summary">Total</th><td data-label="${esc(reportA.name)}">${result.totals.a.toLocaleString()}</td><td data-label="${esc(reportB.name)}">${result.totals.b.toLocaleString()}</td><td data-label="A − B">${(result.totals.a - result.totals.b).toLocaleString()}</td></tr>`;
 }
 function loadFixture(fixture) {
     uploadVersion.a += 1;
@@ -131,5 +134,11 @@ for (const selector of ["#event-a", "#event-b"]) {
         render();
     });
 }
+$("#corrected").addEventListener("click", () => {
+    fixtureSelect.value = "aligned";
+    fixtureSelect.dispatchEvent(new Event("change"));
+    location.hash = "assessment";
+    $("#assessment").focus();
+});
 fixtureSelect.value = activeFixture.id;
 loadFixture(activeFixture);

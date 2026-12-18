@@ -51,7 +51,8 @@ export default function NegativeKeywordPreflightCase() {
     <CaseStudyPage
       search={search}
       byline="Konduri Anirudh · Independent product prototype"
-      summary="I built Negative Keyword Preflight to separate new search conflicts from ones that already existed. In the synthetic example, a proposed edit should pause when it newly matches a must-keep search. The report points to both rules that need review."
+      summary="A negative keyword can stop an ad appearing for a search. I built a check that shows which valuable searches a proposed edit could block."
+      demo={demo}
       walkthroughHref="#walkthrough"
     >
       <section id="walkthrough" aria-labelledby="walkthrough-title" className="scroll-mt-5">
@@ -71,10 +72,12 @@ export default function NegativeKeywordPreflightCase() {
       </div>
       <section aria-labelledby="demo-title" className="mt-12 border-t border-line pt-7">
         <h2 id="demo-title" className="display text-[34px]">Run the prototype</h2>
-        <p className="mt-3 max-w-[65ch] text-[17px]">Restore the sample to replay the walkthrough. Then remove both added negatives and rerun the comparison to see the two new conflicts disappear from the report.</p>
+        <p className="mt-3 max-w-[65ch] text-[17px]">Restore the sample to replay the walkthrough. Remove both new rules. Two searches lose their new conflicts, including the protected search that matched both rules.</p>
         <figure className="mt-5">
-          <Image src={shot} alt="Negative Keyword Preflight showing sample inputs and review results" width={1600} height={1000} sizes="(min-width: 960px) 768px, 85vw" className="h-auto w-full border border-line" />
-          <figcaption className="mt-2 text-[14px] text-muted">The independent prototype with synthetic sample data.</figcaption>
+          <a href="/shots/negative-keyword-preflight-result.png" target="_blank" rel="noopener noreferrer" className="block">
+            <Image src="/shots/negative-keyword-preflight-result.png" alt="Both new negative rules match the protected search for free project management software" width={1512} height={374} sizes="(min-width: 960px) 768px, 85vw" className="h-auto w-full border border-line" />
+          </a>
+          <figcaption className="mt-2 text-[14px] text-muted">The broad rule “free” and the exact search both block this protected query in the simulation. Open the image for a larger view.</figcaption>
         </figure>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
           <a href={demo} className="inline-flex min-h-11 items-center bg-navy px-4 text-[16px] font-medium text-white hover:bg-[#1b3a5c]">Open the live demo</a>

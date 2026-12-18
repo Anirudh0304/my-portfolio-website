@@ -44,13 +44,6 @@ export const INTRO: { desktop: ArtSpec; mobile: ArtSpec } = {
 export const PHOTO_PAPER = "linear-gradient(180deg, #C4D7E5 0%, #BFD5E3 55%, #B8D0E1 100%)";
 export const PHOTO_INK = "#46679A";
 
-/** How I work circle, in artboard units. */
-export const LOOP = { cx: 470, cy: 500, r: 260 };
-/** The sticky circle's viewBox: the circle plus its labels. */
-export const LOOP_VB = { x: 90, y: 160, w: 790, h: 630 };
-export const stopAngle = (i: number) => -90 + i * 72; // degrees, clockwise from 12 o'clock
-export const LOOP_EVENT = "loop:stop";
-
 /** plane_cut.png points its nose down and to the right, about 45 degrees. */
 export const PLANE_HEADING = 45;
 

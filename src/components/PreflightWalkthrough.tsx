@@ -34,10 +34,10 @@ export default function PreflightWalkthrough() {
           <dd><code className="font-mono text-[14px]">{currentRule}</code></dd>
         </div>
         <div className="min-w-0">
-          <dt className="font-medium">Proposed list</dt>
+          <dt className="font-medium">Proposed additions</dt>
           <dd className="mt-1">
             <ul className="space-y-1">
-              {[currentRule, ...addedRules].map((rule) => (
+              {addedRules.map((rule) => (
                 <li key={rule}><code className="font-mono text-[14px] [overflow-wrap:anywhere]">{rule}</code></li>
               ))}
             </ul>
@@ -92,7 +92,7 @@ export default function PreflightWalkthrough() {
         </section>
       )}
       <noscript>
-        <p className="mt-4 text-[16px]">Pause the change. Both new negatives match the must-keep search. The phrase conflict on the free-trial search already existed.</p>
+        <p className="mt-4 text-[16px]">Pause the change. Two searches have new conflicts. The must-keep search matches both new rules. The phrase conflict on the free-trial search already existed.</p>
       </noscript>
     </div>
   );

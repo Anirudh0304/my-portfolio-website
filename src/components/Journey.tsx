@@ -6,7 +6,7 @@ export default function Journey() {
       <span className="rail top-0 bottom-0" aria-hidden />
       <div className="pt-[72px] pr-[var(--edge)] pb-[72px] pl-[var(--col)] md:pb-[112px]">
         <h2 id="journey-title" data-reveal className="display text-[clamp(56px,7vw,100px)]">
-          Journey
+          Experience
         </h2>
         {journey.map((g, gi) => (
           <div key={g.label} className={gi === 0 ? "mt-8 md:mt-10" : "mt-14 border-t border-line pt-8 md:mt-16 md:pt-10"}>

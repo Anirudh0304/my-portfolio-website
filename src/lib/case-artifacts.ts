@@ -7,19 +7,20 @@ export type CaseArtifact = {
 
 export const caseArtifacts = new Map<string, CaseArtifact>([
   [growthCasePath, { title: "Campaign-planning skill brief", rows: [
-    ["Goal", "Propose a plan for review"],
-    ["Acceptance check", "Proposed spend ≤ 500"],
+    ["Budget cap", "500 units"],
+    ["Plan", "650 units · 150 over"],
   ] }],
   [evalsCasePath, { title: "Ambiguous campaign request", rows: [
-    ["Before · Fail", "Guesses a campaign"],
-    ["After · Pass", "Asks which campaign"],
+    ["Request", "Pause the trial campaign"],
+    ["Matches", "Trial · Search and Trial · Display"],
   ] }],
   [preflightCasePath, { title: "Conflict report", rows: [
-    ["New conflict", "Must-keep search"],
-    ["Existing conflict", "Free-trial phrase"],
+    ["Protected search", "free project management software"],
+    ["New rules", "free and [free project management software]"],
   ] }],
   [conversionCasePath, { title: "Report coverage", rows: [
-    ["Oct 2 · Ads", "Missing row"],
-    ["Corrected export", "56 vs. 55 conversions"],
+    ["Old gap", "19 purchases"],
+    ["Missing day", "Comparison withheld"],
+    ["Corrected export", "56 vs. 55 · gap of 1"],
   ] }],
 ]);

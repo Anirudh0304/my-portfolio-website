@@ -1,4 +1,3 @@
-// Copy comes verbatim from the paper plane brief (portfolio-handoff/BRIEF.md).
 // Case details (problem, approach, result) are carried over from the previous approved build.
 
 export const links = {
@@ -19,7 +18,7 @@ export const workCaseId = (path: string) => `work-case-${path.slice("/work/".len
 export const hero = {
   first: "Konduri",
   last: "Anirudh",
-  headline: "AI Product Manager building agents that run ad campaigns and handle voice calls.",
+  headline: "I design and test how AI agents make decisions in ad campaigns.",
   role: "Associate Product Manager at Revspot.ai, Bengaluru.",
 };
 
@@ -43,7 +42,7 @@ export const projects: Project[] = [
   {
     slug: "tender-amendment-review",
     name: "Tender Amendment Review",
-    line: "Replay real UK tender amendments and trace which bid approvals need another look.",
+    line: "I built a tool that shows bid teams which approvals to revisit when a UK tender changes.",
     chips: ["Python", "JavaScript", "Public tender data"],
     shot: "/shots/tender-amendment-review.png",
     note: "",
@@ -55,7 +54,7 @@ export const projects: Project[] = [
     line: "A new negative keyword can block searches a campaign needs. This tool compares the current and proposed lists and flags new conflicts before launch.",
     label: "Built independently on synthetic data.",
     chips: ["TypeScript", "Rule-based matching", "Tests"],
-    shot: "/shots/negative-keyword-preflight.png",
+    shot: "/shots/negative-keyword-preflight-result.png",
     note: "",
     cta: { label: "Open the live demo", href: demo("negative-keyword-preflight") },
   },
@@ -65,88 +64,30 @@ export const projects: Project[] = [
     line: "When two conversion reports disagree, this tool validates both, suggests the next check the evidence supports, and holds back when a day of data is missing.",
     label: "Built independently on synthetic data.",
     chips: ["TypeScript", "CSV validation", "Tests"],
-    shot: "/shots/conversion-discrepancy-triage.png",
-    note: "Decision: when a day of data is missing, it holds back instead of guessing.",
-    cta: { label: "Open the live demo", href: demo("conversion-discrepancy-triage") },
+    shot: "/shots/conversion-discrepancy-triage-result.png",
+    note: "An explicit zero counts as data.",
+    cta: { label: "Open the live demo", href: demo("conversion-discrepancy-triage") + "?sample=missing-day" },
   },
   {
     slug: "trendsage-lite",
     name: "TrendSage Lite",
-    line: "Explore the news by country, entity, and sentiment, with an NLP pipeline and a world sentiment map.",
+    line: "How does the tone of the news vary by country? I mapped headline sentiment to explore that question.",
     chips: ["Python", "NLP", "Streamlit"],
     shot: "/shots/trendsage.png",
     caption:
-      "Mockup of the dashboard layout. Data: public BBC and NYT RSS headlines fetched on 6 Dec 2026, scored by the repo's own VADER, spaCy, and country-matching code.",
-    note: "Known limit: fuzzy country matching can misread names, for example Roman as Oman.",
+      "Dashboard mockup · BBC and NYT headlines from 6 Dec 2026",
+    note: "A false match like “Roman” for Oman can skew a country’s score.",
     cta: { label: "View on GitHub", href: "https://github.com/Anirudh0304/TrendSage-Lite" },
   },
   {
     slug: "quantpegy",
     name: "QuantPEGY",
-    line: "Pick fundamentally strong stocks with the PEGY ratio, then shift the portfolio for risk-on, risk-off, and neutral market conditions.",
+    line: "I tested how a stock screen based on price, growth and dividends behaves under different market conditions.",
     chips: ["Python", "Pandas", "PyPortfolioOpt", "Streamlit"],
     shot: "/shots/quantpegy.png",
-    caption: "Run on 6 Dec 2026, public data (US universe, 2020 to date, max Sharpe).",
-    note: "This is a backtest on public data, not live returns.",
+    caption: "US equities · 2020 start · Maximum Sharpe backtest run on 6 Dec 2026",
+    note: "Historical results depend on the period and stock universe. A useful comparison would be a broad US index over the same dates.",
     cta: { label: "View on GitHub", href: "https://github.com/Anirudh0304/QuantPEGY" },
-  },
-];
-
-export type Stage = {
-  id: string;
-  name: string;
-  sub: string;
-  headline: string;
-  sentence: string;
-  note?: string;
-  /** The Revspot case this stage opens, by slug. */
-  caseSlug?: string;
-};
-
-export const stages: Stage[] = [
-  {
-    id: "discover",
-    name: "Discover",
-    sub: "Where every case starts",
-    headline: "Start close to the problem.",
-    sentence:
-      "I talk to the people involved and look at the raw data before proposing a solution.",
-  },
-  {
-    id: "scope",
-    name: "Scope",
-    sub: "Decide what to build",
-    headline: "Turn a fuzzy ask into something buildable.",
-    sentence:
-      "I use prototypes to make open product decisions concrete enough to discuss.",
-    caseSlug: "discovery-prototypes",
-  },
-  {
-    id: "build",
-    name: "Build",
-    sub: "Make it real enough to test",
-    headline: "Design the skills an AI agent works with.",
-    sentence:
-      "I define the job a skill needs to do and what a good output should look like.",
-    caseSlug: "agent-skills",
-  },
-  {
-    id: "evaluate",
-    name: "Evaluate",
-    sub: "Prove it works",
-    headline: "Write the evals, then fix the skill until it passes.",
-    sentence:
-      "I check decisions and outputs separately so a plausible answer can’t hide a wrong call.",
-    caseSlug: "agent-evals",
-  },
-  {
-    id: "ship",
-    name: "Ship",
-    sub: "Get it out, correctly",
-    headline: "Google Ads, released with care.",
-    sentence:
-      "I turn acceptance criteria into checks the team can run before release.",
-    caseSlug: "google-ads",
   },
 ];
 
@@ -165,7 +106,6 @@ export type Case = {
   rows: { problem: string; role: string; decision: string; tradeoff: string; result: string; artifact: string };
 };
 
-const stageOf = (id: string) => stages.find((s) => s.id === id)!;
 
 export const cases: Case[] = [
   {
@@ -191,7 +131,7 @@ export const cases: Case[] = [
     stage: "Evaluate",
     kicker: "Evaluate · Prove it works",
     title: "Evals for an agent's skills",
-    subtitle: stageOf("evaluate").headline,
+    subtitle: "Testing actions separately from responses.",
     line: "I wrote evaluations for each skill’s decisions and outputs.",
     chips: ["Role: skill design and evals", "Revspot.ai, 2026", "AI growth agent"],
     rows: {
@@ -208,17 +148,17 @@ export const cases: Case[] = [
     slug: "google-ads",
     stage: "Ship",
     kicker: "Ship · Get it out, correctly",
-    title: "Google Ads, plus UAT and release testing",
-    subtitle: stageOf("ship").headline,
+    title: "Releasing Google Ads support",
+    subtitle: "How I turned requirements into release checks.",
     line: "I introduced Google Ads and ran release checks against acceptance criteria.",
     chips: [],
     rows: {
-      problem: "A new ad platform touches many parts of a product at once, so a lot can break.",
-      role: "I introduced Google Ads to the product, wrote the acceptance criteria, and ran UAT and release testing.",
+      problem: "Before introducing Google Ads, we needed a way to decide whether each workflow was ready for release.",
+      role: "I wrote acceptance criteria and ran user acceptance testing and release checks.",
       decision:
-        "I wrote acceptance criteria for each piece, then ran UAT and release testing against them before anything went live.",
+        "I checked each part against its own criteria. As an illustrative example, I would block a release if a campaign preview exceeded the approved budget.",
       tradeoff: "",
-      result: "Google Ads became part of the product, with each release checked against clear criteria.",
+      result: "We released Google Ads support with repeatable checks for the team.",
       artifact: "",
     },
   },
@@ -226,18 +166,18 @@ export const cases: Case[] = [
     slug: "discovery-prototypes",
     stage: "Scope",
     kicker: "Scope · Decide what to build",
-    title: "Discovery and prototypes for a growth product",
-    subtitle: stageOf("scope").headline,
+    title: "Prototyping campaign organization",
+    subtitle: "Making a product choice visible.",
     line: "I ran discovery and prototyped campaign organization, lead qualification, and project setup.",
     chips: [],
     rows: {
       problem:
-        "A few areas of the product, like how it organizes campaigns, qualifies leads, and handles project setup, needed clear definitions before anyone could build them.",
-      role: "I ran the discovery and built the prototypes.",
+        "The team needed to decide how people would find and organize their campaigns.",
+      role: "I led discovery, documented options and built clickable screens in React and Next.js.",
       decision:
-        "I ran discovery on each one, wrote down the options, and built clickable prototypes in React and Next.",
+        "I used prototypes to compare workflows. For example, a team could try finding the same campaign in a project folder and in a filtered list. This illustrates the method.",
       tradeoff: "",
-      result: "The team could weigh decisions against working screens, so less got lost between the idea and the build.",
+      result: "The team could compare the options on working screens before implementation.",
       artifact: "",
     },
   },
@@ -252,46 +192,43 @@ type Stop = { title: string; meta: string; points?: string[] };
 
 export const journey: { label: string; stops: Stop[] }[] = [
   {
-    label: "Experience",
+    label: "Revspot.ai · Bengaluru",
     stops: [
-  {
-    title: "Associate Product Manager, Revspot.ai, Bengaluru",
-    meta: "Sep 2026 to present",
-    points: [
-      "Designed the skills an AI growth agent uses, and wrote evals that check each skill's decisions and outputs.",
-      "Introduced Google Ads to the product.",
-      "Defined quality checks for voice-bot and human sales calls, using call transcripts to find missed qualification steps.",
-      "Ran product discovery and built prototypes in React and Next.",
-      "Wrote acceptance criteria, and ran UAT and release testing.",
-    ],
-  },
-  {
-    title: "Product Management Intern, Revspot.ai",
-    meta: "Jun to Aug 2026",
-    points: [
-      "Debugged the AI agent's harness and traced production sessions to find where it made wrong calls.",
-      "Shipped fixes to the agent's codebase.",
-    ],
-  },
+      {
+        title: "Associate Product Manager",
+        meta: "Sep 2026 to present",
+        points: [
+          "I design skills for Spot, our AI growth agent, and test the decisions it makes and the answers it gives.",
+          "I used transcripts to identify missed qualification steps and define quality checks for voice bots and human sales reps.",
+          "I introduced Google Ads support and tested releases against the acceptance criteria I wrote.",
+          "I own billing rules in Launchpad and use SQL to track revenue and customer performance.",
+        ],
+      },
+      {
+        title: "Product Management Intern",
+        meta: "Jun to Aug 2026",
+        points: ["I traced production sessions to find where the agent made a wrong decision and shipped fixes. I also analyzed campaign performance and budget tracking."],
+      },
     ],
   },
   {
     label: "Education",
-    stops: [{ title: "B.Tech CSE (Data Science), VIT", meta: "2022 to 2026" }],
+    stops: [{ title: "B.Tech in Computer Science and Engineering (Data Science)", meta: "Vellore Institute of Technology · 2022 to 2026" }],
   },
 ];
 
 export const beyond = [
   {
-    label: "What I'm into",
-    text: "Markets and the news. Two of my side projects came from that: a stock picker built on the PEGY ratio, and a dashboard that tracks headline sentiment by country.",
+    label: "Markets and the news",
+    text: "I built a stock screener and a map of headline sentiment to explore two subjects I follow outside work.",
+    projects: true,
   },
   {
-    label: "What I'm learning",
-    text: "How to tell if an AI agent is actually good. I read eval write-ups and test new agent tooling on my own projects.",
+    label: "What I’m exploring",
+    text: "How can I tell when a fix makes an agent too cautious? I test clear requests alongside ambiguous ones to catch unnecessary questions.",
   },
   {
-    label: "Something you wouldn't guess",
-    text: "I helped a student team build a Mars rover that placed 13th in the world.",
+    label: "Team Vyadh",
+    text: "I helped fund our student Mars rover by securing seven sponsorships worth about ₹3.5 lakh. Our team placed 13th at the 2025 International Rover Challenge.",
   },
 ];

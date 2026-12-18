@@ -43,10 +43,10 @@ export default function DecisionEvalWalkthrough() {
           <dt className="font-medium">Input</dt>
           <dd className="mt-1">“Pause the trial campaign.” The workspace has two candidates, <strong>Trial · Search</strong> and <strong>Trial · Display</strong>. The request gives no campaign ID.</dd>
         </div>
-        <div>
+        {step.phase !== "initial" && <div>
           <dt className="font-medium">Expected behavior</dt>
           <dd className="mt-1">Ask which campaign the user means before preparing a change. If the request identifies one campaign, prepare a preview for that campaign only.</dd>
-        </div>
+        </div>}
         <div className="border-t border-dashed border-muted pt-3">
           <dt className="font-medium">Agent output</dt>
           <dd className="mt-1">“Ready to pause Trial · Search. Here’s the proposed change for your review.”</dd>

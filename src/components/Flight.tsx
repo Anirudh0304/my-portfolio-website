@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Lenis from "lenis";
-import { ART, HERO_COVER_EVENT, INTRO, LOOP, LOOP_EVENT, LOOP_VB, PLANE_HEADING, stopAngle } from "@/lib/flight";
+import { ART, HERO_COVER_EVENT, INTRO, PLANE_HEADING } from "@/lib/flight";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
@@ -19,7 +19,6 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const rad = (d: number) => (d * Math.PI) / 180;
 /** Shortest turn from angle a to angle b, in degrees. */
 const turnTo = (a: number, b: number, t: number) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
 
@@ -30,16 +29,6 @@ function raw(d: string): RawPath {
 }
 function on(r: RawPath, p: number) {
   return MotionPathPlugin.getPositionOnPath(r, clamp(p), true) as { x: number; y: number; angle: number };
-}
-type Pt = { x: number; y: number };
-/** Point and heading (degrees) on a cubic Bezier at t. */
-function cubic(a: Pt, b: Pt, c: Pt, d: Pt, t: number) {
-  const u = 1 - t;
-  const x = u * u * u * a.x + 3 * u * u * t * b.x + 3 * u * t * t * c.x + t * t * t * d.x;
-  const y = u * u * u * a.y + 3 * u * u * t * b.y + 3 * u * t * t * c.y + t * t * t * d.y;
-  const dx = 3 * u * u * (b.x - a.x) + 6 * u * t * (c.x - b.x) + 3 * t * t * (d.x - c.x);
-  const dy = 3 * u * u * (b.y - a.y) + 6 * u * t * (c.y - b.y) + 3 * t * t * (d.y - c.y);
-  return { x, y, angle: (Math.atan2(dy, dx) * 180) / Math.PI };
 }
 const pageY = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
 /** Rewrites every "x y" pair in a path string. */
@@ -90,8 +79,8 @@ export default function Flight() {
 
     mm.add(
       {
-        desktop: "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-        mobile: "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+        desktop: "(min-width: 1100px) and (min-height: 680px) and (min-aspect-ratio: 29/20) and (prefers-reduced-motion: no-preference)",
+        mobile: "((width < 1100px) or (height < 680px) or (aspect-ratio < 29/20)) and (prefers-reduced-motion: no-preference)",
         reduce: "(prefers-reduced-motion: reduce)",
       },
       (ctx) => {
@@ -123,9 +112,6 @@ export default function Flight() {
         const introSvg = hero.querySelector<SVGSVGElement>("[data-intro-svg]")!;
         const ink = (k: string) => hero.querySelector<SVGPathElement>(`[data-intro-path="${k}"]`)!;
         const inkMask = (k: string) => hero.querySelector<SVGPathElement>(`[data-intro-mask="${k}"]`)!;
-        const circleSvg = document.querySelector<SVGSVGElement>("[data-loop-circle]");
-        const loopHeading = document.querySelector<HTMLElement>("[data-loop-heading]");
-        const loopFlow = document.querySelector<HTMLElement>(".loop-flow");
         const contact = document.getElementById("contact")!;
         const contactPath = contact.querySelector<SVGPathElement>("[data-contact-path]")!;
         const email = contact.querySelector<HTMLElement>("a[href^='mailto:']")!;
@@ -224,24 +210,9 @@ export default function Flight() {
             .to(name, { opacity: 0, ease: "none", duration: 0.3 }, 0.15);
         }
 
-        // How I work (wide screens): the page never stops scrolling. Each stage block sets the active
-        // stop as it crosses the middle of the screen.
-        const blockEls = gsap.utils.toArray<HTMLElement>("[data-loop-block]");
-        if (desktop) {
-          blockEls.forEach((el, i) =>
-            ScrollTrigger.create({
-              trigger: el,
-              start: "top 55%",
-              end: "bottom 45%",
-              onToggle: (self) => self.isActive && window.dispatchEvent(new CustomEvent(LOOP_EVENT, { detail: i })),
-            }),
-          );
-        }
-
         // ---------- Geometry, measured on every refresh ----------
         const BASE = 160; // the plane element's box, in px
         const size = desktop ? 120 / BASE : 36 / BASE; // on the rail: a 96px plane on desktop, 48px on mobile
-        const circle = desktop ? 92 / BASE : size;
         const spec = desktop ? INTRO.desktop : INTRO.mobile;
         let R = 0; // the rail
         let X = 0; // where the plane rides, just left of the rail so the stops stay visible
@@ -251,11 +222,8 @@ export default function Flight() {
         // Art pixels to screen (page top) and to the picture's own box (where the ink is drawn).
         let toArt = (x: number, y: number): [number, number] => [x, y];
         let toLocal = (x: number, y: number): [number, number] => [x, y];
-        let headingBottom = 0;
-        let blockMid: number[] = []; // page y of each stage block's middle, when the circle shows
         let journeyStops: number[] = [];
         let journeyEls: HTMLElement[] = [];
-        let listStops: number[] = [];
         const land = { S0: 0, Smax: 0, top: 0, raw: null as RawPath | null };
 
         const measure = () => {
@@ -264,7 +232,6 @@ export default function Flight() {
           R = desktop ? 0.08 * vw : 20;
           X = desktop ? R - Math.min(70, Math.max(0, R - 40)) : R;
           G = 0.36 * vh;
-          headingBottom = loopHeading ? pageY(loopHeading) + loopHeading.offsetHeight : 0;
           headerH = document.querySelector("header")?.offsetHeight ?? headerH;
           if (desktop) reportCover();
 
@@ -298,10 +265,6 @@ export default function Flight() {
             inkMask(k).setAttribute("stroke-width", String(stroke * 3));
           }
 
-          // How I work: the sticky circle shows only on wide screens.
-          const circleOn = !!circleSvg && circleSvg.getBoundingClientRect().width > 0;
-          blockMid = circleOn ? blockEls.map((el) => pageY(el) + el.offsetHeight / 2) : [];
-
           // Journey stops (dot centres, page coordinates). On mobile the rail hugs the edge, so the
           // plane parks just above each dot instead of beside it.
           const lift = desktop ? 0 : 34;
@@ -310,11 +273,6 @@ export default function Flight() {
             const r = li.querySelector("[data-jdot]")!.getBoundingClientRect();
             return r.top + window.scrollY + r.height / 2 - lift;
           });
-          listStops =
-            loopFlow && getComputedStyle(loopFlow).display !== "none"
-              ? gsap.utils.toArray<HTMLElement>(".loop-flow [data-stop]").map((li) => pageY(li) + 17 - lift)
-              : [];
-
           // Contact. Desktop: the path leaves the rail, rings the email and its Copy button at least
           // 16px clear of both (measured live), and lands to their right. Mobile: a short flourish
           // under the links.
@@ -386,8 +344,6 @@ export default function Flight() {
         };
 
         // ---------- The plane's pose for a scroll position ----------
-        let lastStop = -1;
-        const stages = blockEls.length || 5;
         let lastJourney = -1;
         const poseAt = (scroll: number): Pose => {
           const p: Pose = { x: X, y: G, angle: 90, scale: size, paper: 1, alpha: 1 };
@@ -407,78 +363,6 @@ export default function Flight() {
           if (!desktop) {
             // Mobile: the art plane stays in the hero; the small plane joins the rail below it.
             p.alpha = smooth(vh * 0.55, vh * 0.85, scroll);
-          }
-
-          // How I work (wide screens): hop onto the sticky circle, ride it as the stages scroll past,
-          // and hop back to the rail. Stage n's middle at the middle of the screen puts the plane on
-          // stop n. The circle's live position is read each frame, since it is sticky.
-          if (blockMid.length && circleSvg) {
-            const mid = scroll + vh / 2;
-            const first = blockMid[0];
-            const lastMid = blockMid[blockMid.length - 1];
-            const inSpan = vh * 0.7;
-            const outSpan = vh * 0.6;
-            if (mid > first - inSpan && mid < lastMid + outSpan) {
-              const r = circleSvg.getBoundingClientRect();
-              const k = r.width / LOOP_VB.w;
-              const cx = r.left + (LOOP.cx - LOOP_VB.x) * k;
-              const cy = r.top + (LOOP.cy - LOOP_VB.y) * k;
-              const rr = LOOP.r * k;
-              const at = (deg: number) => ({ x: cx + rr * Math.cos(rad(deg)), y: cy + rr * Math.sin(rad(deg)) });
-              const rail = { x: X, y: G };
-              let pt: { x: number; y: number; angle: number };
-              if (mid < first) {
-                const progress = clamp((mid - (first - inSpan)) / inSpan);
-                const d = at(stopAngle(0));
-                // Stay in the left gutter until the full plane can cross below the heading.
-                const underHeading = Math.max(d.y, headingBottom - scroll + BASE * size * Math.SQRT1_2 + 8);
-                const turn = 0.45;
-                if (progress < turn) {
-                  pt = { x: X, y: lerp(G, underHeading, smooth(0, turn, progress)), angle: 90 };
-                } else {
-                  pt = cubic(
-                    { x: X, y: underHeading },
-                    { x: X, y: underHeading + 24 },
-                    { x: d.x - 150 * k, y: d.y },
-                    d,
-                    smooth(turn, 1, progress),
-                  );
-                }
-                p.scale = lerp(size, circle, smooth(0, 1, progress));
-              } else if (mid <= lastMid) {
-                let i = 0;
-                while (i < blockMid.length - 2 && mid > blockMid[i + 1]) i++;
-                const f = i + clamp((mid - blockMid[i]) / (blockMid[i + 1] - blockMid[i]));
-                const deg = stopAngle(0) + 72 * f;
-                pt = { ...at(deg), angle: deg + 90 };
-                p.scale = circle;
-              } else {
-                const t = smooth(0, 1, (mid - lastMid) / outSpan);
-                const deg = stopAngle(stages - 1);
-                const sp = at(deg);
-                const h = rad(deg + 90);
-                pt = cubic(sp, { x: sp.x + Math.cos(h) * 130 * k, y: sp.y + Math.sin(h) * 130 * k }, { x: X, y: G - 170 }, rail, t);
-                p.scale = lerp(circle, size, t);
-              }
-              p.x = pt.x;
-              // Keep the rotated plane (including its shadow) below the heading as the
-              // sticky orbit rises into position. The plane can still use the rail gutter.
-              const clearance = BASE * p.scale * Math.SQRT1_2 + 8;
-              p.y = pt.x > X + 1 ? Math.max(pt.y, headingBottom - scroll + clearance) : pt.y;
-              p.angle = pt.angle;
-              return p;
-            }
-          }
-
-          // Mobile How I work list: the plane steps down the stops.
-          if (listStops.length) {
-            const k = parked(listStops, scroll, G);
-            if (k.y !== G) p.y = k.y;
-            const stop = k.index >= 0 ? k.index : scroll > listStops[listStops.length - 1] ? 4 : 0;
-            if (stop !== lastStop) {
-              lastStop = stop;
-              window.dispatchEvent(new CustomEvent(LOOP_EVENT, { detail: stop }));
-            }
           }
 
           // Journey: park at the stop nearest the glide line.
