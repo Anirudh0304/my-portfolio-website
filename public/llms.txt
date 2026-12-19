@@ -4,8 +4,8 @@
 
 ## Portfolio
 
-- [Konduri Anirudh’s portfolio](https://kondurianirudh.netlify.app/): Professional profile, selected work, experience, and contact links.
-- [Skills for an AI growth agent](https://kondurianirudh.netlify.app/work/agent-skills): How campaign work was split into testable skills at Revspot.ai. The budget walkthrough is fictional.
-- [Evaluating an AI growth agent’s decisions](https://kondurianirudh.netlify.app/work/agent-evals): How decisions and outputs were checked separately at Revspot.ai. The example and rerun are simulated.
-- [Negative Keyword Preflight](https://kondurianirudh.netlify.app/work/negative-keyword-preflight): Independent prototype comparing current and proposed rules using synthetic examples.
-- [Conversion Discrepancy Triage](https://kondurianirudh.netlify.app/work/conversion-discrepancy-triage): Independent prototype showing when to withhold a conversion comparison if a daily row is missing.
+- [Konduri Anirudh’s portfolio](https://my-portfolio-website-blush-two.vercel.app/): Professional profile, selected work, experience, and contact links.
+- [Skills for an AI growth agent](https://my-portfolio-website-blush-two.vercel.app/work/agent-skills): How campaign work was split into testable skills at Revspot.ai. The budget walkthrough is fictional.
+- [Evaluating an AI growth agent’s decisions](https://my-portfolio-website-blush-two.vercel.app/work/agent-evals): How decisions and outputs were checked separately at Revspot.ai. The example and rerun are simulated.
+- [Negative Keyword Preflight](https://my-portfolio-website-blush-two.vercel.app/work/negative-keyword-preflight): Independent prototype comparing current and proposed rules using synthetic examples.
+- [Conversion Discrepancy Triage](https://my-portfolio-website-blush-two.vercel.app/work/conversion-discrepancy-triage): Independent prototype showing when to withhold a conversion comparison if a daily row is missing.
