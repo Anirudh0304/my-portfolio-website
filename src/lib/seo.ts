@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { hero, links } from "./content";
 
-export const siteUrl = "https://my-portfolio-website-blush-two.vercel.app";
+export const siteUrl = "https://kondurianirudh.vercel.app";
 export const authorName = `${hero.first} ${hero.last}`;
 export const homeDescription = "Portfolio of Konduri Anirudh, an AI product manager in Bengaluru. Explore case studies in AI agent design, evaluations, and advertising tools.";
 const homeUrl = `${siteUrl}/`;
