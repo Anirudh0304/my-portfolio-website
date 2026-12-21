@@ -55,7 +55,7 @@ export default function NegativeKeywordPreflightCase() {
       demo={demo}
       walkthroughHref="#walkthrough"
     >
-      <section id="walkthrough" aria-labelledby="walkthrough-title" className="scroll-mt-5">
+      <section id="walkthrough" aria-labelledby="walkthrough-title" className="case-jump">
         <h2 id="walkthrough-title" className="display text-[clamp(2.2rem,4.5vw,3.8rem)]">Make the launch call</h2>
         <p className="mt-3 max-w-[65ch] text-[17px]">Review a synthetic list edit and decide whether it can proceed. Quotation marks indicate phrase match, square brackets indicate exact match, and unmarked terms use broad match.</p>
         <PreflightWalkthrough />

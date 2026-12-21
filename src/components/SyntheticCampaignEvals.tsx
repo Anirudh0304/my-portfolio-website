@@ -16,6 +16,7 @@ export default function SyntheticCampaignEvals() {
           <p>Before: {results.filter((row) => row.beforePass).length} of {results.length} passed. After: {results.filter((row) => row.afterPass).length} of {results.length} passed.</p>
         )}
       </div>
+      {results && <a href="#evaluation-notes" className="ink-link inline-flex min-h-11 items-center text-[16px]">Read how I evaluated decisions at Revspot</a>}
       {results && (
         <ol aria-label="Evaluation results" className="mt-4 divide-y divide-line border-y border-line">
           {results.map((row) => (

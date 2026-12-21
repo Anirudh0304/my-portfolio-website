@@ -122,11 +122,15 @@ export default function Flight() {
         // Viewer links (#work/...) are handled by Work.
         const onClick = (e: MouseEvent) => {
           const a = (e.target as Element).closest?.("a[href^='#']") as HTMLAnchorElement | null;
-          if (!a || e.defaultPrevented) return;
+          if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
           const id = a.getAttribute("href")!.slice(1);
           const el = id === "top" ? document.body : document.getElementById(id);
           if (!el) return;
           e.preventDefault();
+          if (e.detail === 0) {
+            if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
+            el.focus({ preventScroll: true });
+          }
           const y = id === "top" ? 0 : Math.ceil(pageY(el));
           lenis.scrollTo(y, { lock: true, force: true });
           history.replaceState(null, "", `#${id}`);

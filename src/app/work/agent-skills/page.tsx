@@ -52,7 +52,7 @@ export default function GrowthAgentCase() {
         </dl>
       </section>
 
-      <section id="evaluation" className="mt-10 scroll-mt-5 md:mt-12" aria-labelledby="evaluation-title">
+      <section id="evaluation" className="mt-10 case-jump md:mt-12" aria-labelledby="evaluation-title">
         <h2 id="evaluation-title" className="display text-[clamp(2.2rem,4.5vw,3.8rem)]">Check the proposed plan</h2>
         <p className="mt-3 max-w-[65ch] text-[17px]">Apply the acceptance check from the example brief. Judge two fictional plans against the same budget and see exactly why each passes or fails.</p>
         <EvaluationWalkthrough />

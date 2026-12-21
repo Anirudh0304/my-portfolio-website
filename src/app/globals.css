@@ -13,6 +13,7 @@
   --rail-x: 8vw;
   --col: calc(8vw + 85px); /* content column starts here, clear of the rail */
   --edge: 64px;
+  --header-offset: 88px;
   color-scheme: light;
 }
 @media (max-width: 767px) {
@@ -39,7 +40,11 @@
 
 html {
   background: var(--paper);
-  scroll-padding-top: 88px;
+  scroll-padding-top: var(--header-offset);
+}
+/* Case pages have an in-flow header, so their anchors only need a small gutter. */
+.case-jump {
+  scroll-margin-top: calc(1.25rem - var(--header-offset));
 }
 html.lenis,
 html.lenis body {

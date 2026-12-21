@@ -56,7 +56,7 @@ export default function ConversionDiscrepancyCase() {
       demo={`${demoRoot}/index.html?sample=missing-day`}
       walkthroughHref="#walkthrough"
     >
-      <section id="walkthrough" aria-labelledby="conversion-walkthrough-title" className="scroll-mt-5">
+      <section id="walkthrough" aria-labelledby="conversion-walkthrough-title" className="case-jump">
         <h2 id="conversion-walkthrough-title" className="display text-[clamp(2.2rem,4.5vw,3.8rem)]">One day is missing</h2>
         <p className="mt-3 max-w-[65ch] text-[17px]">Review two synthetic campaign reports and decide whether there’s enough evidence to calculate a conversion gap. Then make the call again with a corrected export.</p>
         <ConversionTriageWalkthrough />
